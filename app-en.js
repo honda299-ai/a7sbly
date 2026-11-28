@@ -38,6 +38,11 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+// تثبيت الجلسة على الجهاز (LOCAL) مع بدائل لو المتصفح بيمنع التخزين
+(function () {
+  const P = firebase.auth.Auth.Persistence;
+  auth.setPersistence(P.LOCAL).catch(() => auth.setPersistence(P.SESSION).catch(() => {}));
+})();
 const db = firebase.firestore();
 const storage = firebase.storage();
 
@@ -1489,7 +1494,7 @@ function applySignedOutState() {
   userDocUnsubscribe = null; transactionsUnsubscribe = null; requestsUnsubscribe = null; cloudUserMetaUnsubscribe = null;
   cloudSnapshot.clear(); portalIndex.clear(); portalPayloadCache.clear();
 
-  if (typeof _tourDriver !== 'undefined' && _tourDriver) _finishTour(false);
+  if (typeof _tourDriver !== 'undefined' && _tourDriver) _finishTour(false, true);
   hidePinLock();
   showLoginWall();
   const footerSync = document.getElementById('footerSyncStatus');
@@ -1508,6 +1513,7 @@ const TOUR_DONE_KEY = 'a7sbly_tour_done_v6';
 let _tourDriver = null;
 let _tourTimer = null;
 let _tourKeyHandler = null;
+let _tourRunId = 0;
 
 function _tourVisible(el) {
   if (!el || !el.isConnected) return false;
@@ -1515,6 +1521,13 @@ function _tourVisible(el) {
   if (r.width < 2 || r.height < 2) return false;
   const cs = getComputedStyle(el);
   return cs.display !== 'none' && cs.visibility !== 'hidden';
+}
+// driver.js (وضع highlight) بيسيب علامة driver-active-element على كل عنصر اتضاء قبل كده؛ بننضّفها عشان ماتتراكمش
+function _tourCleanMarks(all) {
+  try {
+    document.querySelectorAll('.driver-active-element').forEach(n => { if (all || n.id !== 'driver-dummy-element') n.classList.remove('driver-active-element'); });
+    if (all) document.querySelectorAll('#driver-dummy-element').forEach(n => n.remove());
+  } catch (e) {}
 }
 function _tourFirstVisible(selectors) {
   for (const sel of [].concat(selectors)) {
@@ -1549,12 +1562,19 @@ function scheduleAppTour(delay = 800, force = false) {
   _tourTimer = setTimeout(tick, delay);
 }
 
-function _finishTour(completed) {
-  localStorage.setItem(TOUR_DONE_KEY, 'true');
+function _finishTour(completed, keepPending) {
+  if (!keepPending) localStorage.setItem(TOUR_DONE_KEY, 'true');
   const d = _tourDriver;
   _tourDriver = null;
+  _tourRunId++;   // يلغي أي خطوة لسه بتتجهّز في الخلفية
   if (_tourKeyHandler) { document.removeEventListener('keydown', _tourKeyHandler, true); _tourKeyHandler = null; }
   try { if (d) d.destroy(); } catch (e) {}
+  _tourCleanMarks(true);
+  if (d) {   // نرجّع الشاشة زي ما كانت: نقفل أي نافذة فتحتها الجولة ونرجع للرئيسية
+    try { closeQuickAdd(false); } catch (e) {}
+    try { closeControlCenter(); } catch (e) {}
+    try { navigateSegmented('home'); window.scrollTo(0, 0); } catch (e) {}
+  }
   if (completed && typeof confetti === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     confetti({ particleCount: 90, spread: 75, origin: { y: .65 } });
   }
@@ -1579,7 +1599,6 @@ function _runAppTour(driverFactory) {
 
   const isMobile = window.matchMedia('(max-width: 767px)').matches;
   const isBusiness = (document.body.getAttribute('data-mode') || 'business') === 'business';
-  const canMode = !!_tourFirstVisible(['#modeSwitcherBtn']);
   const T = {
   welcomeTitle: "a7sbly complete tour 👋",
   welcomeDesc: "Short steps that explain every real control:<br>language, account, balances, quick add, transactions, debts, clients, inventory, reports and security.<br>Use Next/Back or Esc, and skip any time.",
@@ -1618,7 +1637,7 @@ function _runAppTour(driverFactory) {
   profitTitle: "Profit curve 📈",
   profitDesc: "Choose day / week / month / year and open the follow-up table. It shows period start, end and net profit.",
   footerTitle: "Save & sync ☁️",
-  footerDesc: "Here you see your data state: synced to cloud, guest on this device, or syncing. The app also works offline.",
+  footerDesc: "Here you see your data state: synced to the cloud or syncing. The app also works offline.",
   doneTitle: "Ready to start 🚀",
   doneDesc: "Record your first entry with the + button. To see this tour again: Profile → Guided tour.<br>Good luck!",
   progress: "{{current}} of {{total}}",
@@ -1627,128 +1646,138 @@ function _runAppTour(driverFactory) {
   done: "Let’s start 🚀",
   skip: "Skip tour"
 };
-
+  const isAr = (document.documentElement.lang || 'ar') === 'ar';
+  const L = isAr ? { start: 'ابدأ الجولة', of: 'من' } : { start: 'Start tour', of: 'of' };
   const wait = ms => new Promise(res => setTimeout(res, ms));
-  const tourNext = (fn, delay) => (el, step, ctx) => {
-    try { if (fn) fn(); } catch (e) { console.warn('a7sbly tour action failed', e); }
-    setTimeout(() => { if (_tourDriver) _tourDriver.moveNext(); }, delay || 240);
-  };
-  const tourPrev = (fn, delay) => (el, step, ctx) => {
-    try { if (fn) fn(); } catch (e) { console.warn('a7sbly tour action failed', e); }
-    setTimeout(() => { if (_tourDriver) _tourDriver.movePrevious(); }, delay || 200);
+  const token = ++_tourRunId;
+  const alive = () => !!_tourDriver && token === _tourRunId;
+  const isOpen = id => {
+    const el = document.getElementById(id);
+    return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
   };
 
-  const navHome = () => {
-    try {
-      navigateSegmented('home');
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    } catch (e) {}
-  };
-  const goTab = tab => () => {
-    try {
-      if (typeof switchTab === 'function') switchTab(tab, false);
-      else navigateSegmented(tab);
-    } catch (e) {}
-  };
-  const openCC = () => { try { openControlCenter(); } catch (e) {} };
-  const closeCC = () => { try { closeControlCenter(); } catch (e) {} };
-  const openQA = () => { try { openQuickAdd(); } catch (e) {} };
-  const closeQA = () => { try { closeQuickAdd(false); } catch (e) {} };
-  const restoreQA = () => {
-    const sheet = document.getElementById('quickAddSheet');
-    if (sheet && sheet.classList.contains('hidden')) openQA();
-  };
-
-  const mk = (selector, title, description, opts) => {
-    const o = opts || {};
-    const popover = {
-      title: title,
-      description: description,
-      side: o.side || 'bottom',
-      align: o.align || 'center'
-    };
-    if (o.next) popover.onNextClick = tourNext(o.next, o.wait);
-    if (o.prev) popover.onPrevClick = tourPrev(o.prev, o.wait);
-    const out = { popover: popover };
-    if (selector) out.element = selector;
-    return out;
-  };
-
-  const steps = [];
-  steps.push(mk(null, T.welcomeTitle, T.welcomeDesc, { side: 'over' }));
-  steps.push(mk('#a7LangToggle', T.langTitle, T.langDesc, { side: isMobile ? 'bottom' : 'right' }));
-  steps.push(mk('#userProfile', T.profileTitle, T.profileDesc, { side: isMobile ? 'bottom' : 'right' }));
-  if (_tourFirstVisible(['#globalPendingAlert'])) {
-    steps.push(mk('#globalPendingAlert', T.alertTitle, T.alertDesc, { side: isMobile ? 'bottom' : 'right' }));
+  /* كل خطوة بتوصف "الحالة" اللي لازم الشاشة تكون عليها (الصفحة + النوافذ المفتوحة)،
+     والمحرك هو اللي بيجهّزها قبل العرض. كده مفيش خطوة بتعتمد على اللي قبلها،
+     والرجوع للخلف شغال بنفس الدقة. أي عنصر مش ظاهر بيتخطّى تلقائياً. */
+  let curView = 'home';
+  async function applyState(st) {
+    const wantCC = !!st.cc, wantQA = !!st.qa;
+    if (!wantQA && isOpen('quickAddSheet')) { closeQuickAdd(false); await wait(280); }
+    if (!wantCC && isOpen('controlCenterModal')) { closeControlCenter(); await wait(140); }
+    const view = st.view || 'home';
+    if (view !== curView) {
+      if (view === 'home') { navigateSegmented('home'); window.scrollTo(0, 0); }
+      else switchTab(view, false);
+      curView = view;
+      await wait(380);
+    }
+    if (wantCC && !isOpen('controlCenterModal')) { openControlCenter(); await wait(320); }
+    if (wantQA && !isOpen('quickAddSheet')) { openQuickAdd(); await wait(500); }
   }
-  if (canMode) {
-    steps.push(mk('#modeSwitcherBtn', T.modeTitle, T.modeDesc, { side: isMobile ? 'bottom' : 'right' }));
+  async function waitFor(sel, timeout) {
+    const end = Date.now() + timeout;
+    do {
+      const el = _tourFirstVisible(sel);
+      if (el) return el;
+      await wait(80);
+    } while (Date.now() < end);
+    return null;
   }
 
-  steps.push(mk('#controlCenterBtn', T.ccTitle, T.ccDesc, { side: isMobile ? 'bottom' : 'right' }));
-  steps.push(mk('#controlCenterModal .cc-head', T.ccSearchTitle, T.ccSearchDesc, {
-    side: 'right', next: openCC, prev: closeCC
-  }));
-  steps.push(mk('#ccSearch', T.ccTitle, T.ccDesc, {
-    side: 'bottom', next: () => { closeCC(); navHome(); }, prev: openCC
-  }));
+  const side = isMobile ? 'bottom' : 'right';
+  const S = (sel, title, desc, o) => Object.assign({ sel: sel, title: title, desc: desc, side: side, view: 'home' }, o || {});
+  const noDebts = () => typeof hasFeature === 'function' && !hasFeature('debts');
 
-  const balanceSel = isMobile ? '#mobileHero' : '#desktopHero';
-  steps.push(mk(balanceSel, T.balanceTitle, T.balanceDesc, { side: 'bottom' }));
-  const privacySel = isMobile ? '#privacyIcon' : '#privacyIconDk';
-  if (_tourFirstVisible([privacySel])) {
-    steps.push(mk(privacySel, T.privacyTitle, T.privacyDesc, { side: isMobile ? 'bottom' : 'right' }));
-  }
-
-  const qaSel = isMobile ? '.mob-nav-fab' : '#desktopFab';
-  steps.push(mk(qaSel, T.qaTitle, T.qaDesc, { side: 'top', next: openQA }));
-  steps.push(mk('#quickAddSheet .qa-panel', T.qaSheetTitle, T.qaSheetDesc, {
-    side: 'top', next: () => { closeQA(); goTab('transactions')(); }, prev: closeQA
-  }));
-
-  steps.push(mk('#panelTransactions', T.txTitle, T.txDesc, {
-    side: 'top', next: goTab('debts'), prev: restoreQA
-  }));
-  if (isBusiness) {
-    steps.push(mk('#panelDebts', T.debtTitle, T.debtDesc, {
-      side: 'top', next: goTab('clients'), prev: goTab('transactions')
-    }));
-    steps.push(mk('#panelClients', T.clientTitle, T.clientDesc, {
-      side: 'top', next: goTab('inventory'), prev: goTab('debts')
-    }));
-    steps.push(mk('#panelInventory', T.invTitle, T.invDesc, {
-      side: 'top', next: goTab('audit'), prev: goTab('clients')
-    }));
-  }
-  steps.push(mk('#panelAudit', T.auditTitle, T.auditDesc, {
-    side: 'top', next: navHome, prev: goTab('inventory')
-  }));
-  steps.push(mk('#budgetUsed', T.budgetTitle, T.budgetDesc, {
-    side: 'bottom', prev: () => { navHome(); goTab('audit')(); }
-  }));
-  steps.push(mk('#profitCurveCard', T.profitTitle, T.profitDesc, {
-    side: 'bottom', prev: navHome
-  }));
-  steps.push(mk('#footerSyncStatus', T.footerTitle, T.footerDesc, {
-    side: 'top', prev: navHome
-  }));
-  steps.push(mk(null, T.doneTitle, T.doneDesc, { side: 'over' }));
-
+  let steps = [
+    S(null, T.welcomeTitle, T.welcomeDesc, { side: 'over' }),
+    S('#a7LangToggle', T.langTitle, T.langDesc),
+    S('#userProfile', T.profileTitle, T.profileDesc),
+    S('#globalPendingAlert', T.alertTitle, T.alertDesc),
+    S('#modeSwitcherBtn', T.modeTitle, T.modeDesc),
+    S('#controlCenterBtn', T.ccTitle, T.ccDesc),
+    S('#ccSearch', T.ccSearchTitle, T.ccSearchDesc, { cc: true, side: isMobile ? 'top' : 'bottom' }),
+    S(['#mobileHero', '#desktopHero'], T.balanceTitle, T.balanceDesc, { side: 'bottom' }),
+    S(['#privacyIcon', '#privacyIconDk'], T.privacyTitle, T.privacyDesc),
+    S(['.mob-nav-fab', '#desktopFab'], T.qaTitle, T.qaDesc, { side: 'top' }),
+    S('#quickAddSheet .qa-panel', T.qaSheetTitle, T.qaSheetDesc, { qa: true, side: 'top' }),
+    S('#panelTransactions', T.txTitle, T.txDesc, { view: 'transactions', side: 'top' }),
+    S('#panelDebts', T.debtTitle, T.debtDesc, { view: 'debts', side: 'top', skip: () => !isBusiness || noDebts() }),
+    S('#panelClients', T.clientTitle, T.clientDesc, { view: 'clients', side: 'top', skip: () => !isBusiness }),
+    S('#panelInventory', T.invTitle, T.invDesc, { view: 'inventory', side: 'top', skip: () => !isBusiness }),
+    S('#panelAudit', T.auditTitle, T.auditDesc, { view: 'audit', side: 'top' }),
+    S('#budgetUsed', T.budgetTitle, T.budgetDesc, { side: 'bottom' }),
+    S('#profitCurveCard', T.profitTitle, T.profitDesc, { side: 'bottom' }),
+    S('#footerSyncStatus', T.footerTitle, T.footerDesc, { side: 'top' }),
+    S(null, T.doneTitle, T.doneDesc, { side: 'over' })
+  ];
+  // استبعاد الخطوات اللي مش ممكنة من البداية (عناصر الصفحة الرئيسية غير الظاهرة على الجهاز ده)
+  steps = steps.filter(st => !(st.skip && st.skip()))
+               .filter(st => !(st.sel && st.view === 'home' && !st.cc && !st.qa) || !!_tourFirstVisible(st.sel));
   if (steps.length < 3) return;
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lastIndex = steps.length - 1;
+  let idx = 0, busy = false, meta = { pos: 1, total: steps.length, first: true, last: false };
+
+  function render(i, el) {
+    idx = i;
+    const st = steps[i];
+    const live = steps.filter(s => !s.dead);
+    meta = {
+      pos: live.indexOf(st) + 1,
+      total: live.length,
+      first: i === 0,
+      last: i === steps.length - 1
+    };
+    const popover = {
+      title: st.title,
+      description: st.desc,
+      side: st.side,
+      align: 'center',
+      showButtons: meta.first ? ['next'] : ['next', 'previous'],
+      nextBtnText: meta.first ? L.start : (meta.last ? T.done : T.next),
+      prevBtnText: T.prev,
+      onNextClick: () => { if (meta.last) _finishTour(true); else go(i + 1, 1); },
+      onPrevClick: () => go(i - 1, -1)
+    };
+    const cfg = { popover: popover };
+    if (el) cfg.element = el;
+    _tourCleanMarks(false);
+    _tourDriver.highlight(cfg);
+  }
+
+  async function show(i, dir) {
+    while (i >= 0 && i < steps.length) {
+      if (!alive()) return;
+      if (_tourBlocked()) { _finishTour(false, true); return; }   // قفل/نافذة ظهرت فجأة: نقفل الجولة من غير ما نعتبرها اتعملت
+      const st = steps[i];
+      if (st.dead || (st.skip && st.skip())) { i += dir; continue; }
+      try { await applyState(st); } catch (e) { console.warn('a7sbly tour state', e); }
+      if (!alive()) return;
+      let el = null;
+      if (st.sel) {
+        el = await waitFor(st.sel, (st.cc || st.qa || st.view !== 'home') ? 1600 : 800);
+        if (!alive()) return;
+        if (!el) { st.dead = true; i += dir; continue; }   // العنصر مش موجود → نتخطى الخطوة بدل ما الجولة تتكسر
+      }
+      try { render(i, el); }
+      catch (e) { console.warn('a7sbly tour render', e); st.dead = true; i += dir; continue; }
+      return;
+    }
+    if (!alive()) return;
+    if (i >= steps.length) _finishTour(true);
+    else await show(0, 1);
+  }
+  async function go(i, dir) {
+    if (busy || !alive()) return;
+    busy = true;
+    try { await show(i, dir); } finally { busy = false; }
+  }
 
   _tourDriver = driverFactory({
-    steps: steps,
     popoverClass: 'a7-tour',
-    showProgress: true,
-    progressText: T.progress,
-    nextBtnText: T.next,
-    prevBtnText: T.prev,
-    doneBtnText: T.done,
-    showButtons: ['next', 'previous'],
+    showProgress: false,
     allowClose: false,
-    allowKeyboardControl: true,
+    allowKeyboardControl: false,
     overlayColor: '#05060a',
     overlayOpacity: 0.82,
     stagePadding: isMobile ? 7 : 11,
@@ -1756,28 +1785,41 @@ function _runAppTour(driverFactory) {
     popoverOffset: isMobile ? 12 : 16,
     smoothScroll: !reduceMotion,
     animate: !reduceMotion,
-    onPopoverRender: (popover, { state }) => {
+    onPopoverRendered: (popover) => {   // ملاحظة: اسم الـ hook في نسخة driver.js المرفقة بالـ d في الآخر
       try {
-        const old = popover.footer.querySelector('.a7-tour-skip');
-        if (old) old.remove();
-        if (state.activeIndex !== lastIndex) {
+        const f = popover.footer;
+        f.querySelectorAll('.a7-tour-skip, .a7-tour-prog').forEach(n => n.remove());
+        popover.wrapper.classList.toggle('a7-first', !!meta.first);
+        const prog = document.createElement('span');
+        prog.className = 'driver-popover-progress-text a7-tour-prog';
+        prog.textContent = meta.pos + ' ' + L.of + ' ' + meta.total;
+        f.appendChild(prog);
+        if (!meta.last) {
           const skip = document.createElement('button');
           skip.type = 'button';
           skip.className = 'a7-tour-skip';
           skip.textContent = T.skip;
           skip.addEventListener('click', () => _finishTour(false));
-          popover.footer.appendChild(skip);
+          f.appendChild(skip);
         }
+        if (popover.nextButton) popover.nextButton.focus({ preventScroll: true });
+        if (_tourDriver) _tourDriver.refresh();   // الصندوق كبر بعد إضافة التخطي والعدّاد: نعيد ضبط مكانه
       } catch (e) {}
     },
-    onDestroyStarted: (element, step, { state }) => {
-      _finishTour(!!state && state.activeIndex === lastIndex);
-    }
+    onDestroyStarted: () => { _finishTour(false); }
   });
 
-  _tourKeyHandler = e => { if (e.key === 'Escape') _finishTour(false); };
+  _tourKeyHandler = e => {
+    if (e.key === 'Escape') { e.preventDefault(); _finishTour(false); return; }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const rtl = document.documentElement.dir === 'rtl';
+    const forward = (e.key === 'ArrowLeft') === rtl;
+    e.preventDefault();
+    if (forward) { if (idx < steps.length - 1) go(idx + 1, 1); }
+    else if (idx > 0) go(idx - 1, -1);
+  };
   document.addEventListener('keydown', _tourKeyHandler, true);
-  _tourDriver.drive();
+  go(0, 1);
 }
 
 auth.onAuthStateChanged(async user => {
@@ -1846,8 +1888,8 @@ auth.onAuthStateChanged(async user => {
       scheduleLibPrefetch();
     });
   } else {
-    if (localStorage.getItem(GUEST_SESSION_KEY) === '1') { window._guestSilent = true; try { loginAsGuest(); } finally { window._guestSilent = false; } }
-    else applySignedOutState();
+    try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+    applySignedOutState();
   }
 });
 
@@ -8205,7 +8247,6 @@ function isAppStandalone() {
    in-app browser. Those environments must use Firebase redirect sign-in. */
 function _needsAuthRedirect() {
   try {
-    if (typeof isAppStandalone === 'function' && isAppStandalone()) return true;
     if (/Electron/i.test(navigator.userAgent || '')) return true;
     if (_plat().inApp) return true;
   } catch (e) {}
@@ -8223,7 +8264,7 @@ function clearLoginError() { const el = document.getElementById('loginError'); i
 function setGoogleBusy(busy) {
   const btn = document.getElementById('googleLoginBtn'); if (!btn) return;
   btn.disabled = busy; btn.classList.toggle('busy', busy); btn.setAttribute('aria-busy', busy ? 'true' : 'false');
-  const t = btn.querySelector('.lg-g-t'); if (t) t.textContent = busy ? 'Connecting to Google...' : 'Log in with a Google account';
+  const t = btn.querySelector('.lg-g-t'); if (t) t.textContent = busy ? 'Connecting to Google...' : 'Continue with Google';
 }
 function _loginErrorText(code) {
   return ({
@@ -8237,13 +8278,25 @@ function _loginErrorText(code) {
     'auth/account-exists-with-different-credential': 'This email is registered with a different login method.'
   })[code] || '';
 }
+const REDIRECT_PENDING_KEY = 'a7sbly_redirect_pending_v1';
+function _lateLoginError(msg) {   // بعد ما شاشة الدخول تظهر (لأنها بتمسح الأخطاء وقت ظهورها)
+  setTimeout(() => { if (!auth.currentUser) { showLoginError(msg); showAltLogin(true); } }, 1500);
+}
 async function handleRedirectResult() {
+  let pending = false;
+  try {
+    const ts = Number(localStorage.getItem(REDIRECT_PENDING_KEY) || 0);
+    pending = !!ts && (Date.now() - ts) < 10 * 60 * 1000;
+    localStorage.removeItem(REDIRECT_PENDING_KEY);
+  } catch (e) {}
   try {
     const result = await auth.getRedirectResult();
-    if (result && result.user) { _afterGoogleSuccess(); showToast(`Welcome, my friend${result.user.displayName || 'friend'} 👋`, 'success'); }
+    if (result && result.user) { _afterGoogleSuccess(); showToast(`Welcome, ${(result.user && result.user.displayName) || 'friend'} 👋`, 'success'); return; }
+    // رجعنا من جوجل من غير نتيجة = المتصفح مسح/منع حفظ الجلسة → نقول للمستخدم بدل ما نرجّعه لنفس الشاشة بصمت
+    if (pending) { window._lastGoogleMethod = 'redirect'; _lateLoginError('Sign-in by redirect did not finish (your browser blocks saving the session). Try the alternative method below.'); }
   } catch (error) {
-    const t = _loginErrorText(error && error.code);
-    if (t) { showLoginError(t); }
+    window._lastGoogleMethod = 'redirect';
+    _lateLoginError(_loginErrorText(error && error.code) || 'Sign-in by redirect did not finish (your browser blocks saving the session). Try the alternative method below.');
   }
 }
 (function hookLoginWall() {
@@ -8254,11 +8307,9 @@ async function handleRedirectResult() {
     const ib = document.getElementById('loginInstallBtn'); if (ib) ib.hidden = isAppStandalone();
     return r;
   };
-  const og = window.loginAsGuest;
-  window.loginAsGuest = function () {
-    localStorage.setItem(GUEST_SESSION_KEY, '1');
-    return og.apply(this, arguments);
-  };
+  // وضع الزائر اتشال: أي جلسة زائر قديمة على الجهاز بتتمسح، ولو حد نادى الدالة بترجّعه لشاشة الدخول
+  try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+  window.loginAsGuest = function () { try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {} showLoginWall(); };
   const oh = window.hideAuthLoading;
   window.hideAuthLoading = function () {
     const r = oh.apply(this, arguments);
@@ -8273,8 +8324,7 @@ window._authSlowT = setTimeout(() => { const s = document.getElementById('authSl
 window._authFailT = setTimeout(() => {
   if (!document.body.classList.contains('auth-pending')) return;
   hideAuthLoading();
-  if (localStorage.getItem(GUEST_SESSION_KEY) === '1') { window._guestSilent = true; loginAsGuest(); window._guestSilent = false; }
-  else { showLoginWall(); showLoginError('Connection is slow. You canIncome As a visitor nowOr Try again.'); }
+  showLoginWall(); showLoginError('Connection is slow. Please try again in a moment.');
 }, 12000);
 
 function closeAllOverlays() {
@@ -9063,52 +9113,65 @@ function _afterGoogleSuccess() {
     if (document.body.classList.contains('auth-pending') && !currentUser) { hideAuthLoading(); showLoginWall(); showLoginError('Account processing was delayed. Try again.'); showAltLogin(true); }
   }, 15000);
 }
-async function loginWithGoogle() {
+async function loginWithGoogle(forcePopup) {
   const now = Date.now();
-  if (window._googleBusy && now - (window._googleStartedAt || 0) < 1500) return;   // Prevent rapid double pressing
-  const p = _plat();
-  if (_needsAuthRedirect()) {
+  if (window._googleBusy && now - (window._googleStartedAt || 0) < 1500) return;   // منع الضغط المزدوج السريع
+  if (forcePopup !== true && _needsAuthRedirect()) {
     clearLoginError();
-    showToast('Opening Google inside this window...', 'info');
+    showToast('Opening Google in this window...', 'info');
     return loginWithGoogleRedirect();
   }
   const attempt = ++_googleAttempt;
+  window._lastGoogleMethod = 'popup';
   window._googleBusy = true; window._googleStartedAt = now; setGoogleBusy(true); clearLoginError();
   const guard = setTimeout(() => {
-    if (attempt === _googleAttempt && window._googleBusy) { window._googleBusy = false; setGoogleBusy(false); showAltLogin(true); showLoginError('Google did not return any results. Try againOr Use the alternative method.'); }
+    if (attempt === _googleAttempt && window._googleBusy) { window._googleBusy = false; setGoogleBusy(false); showAltLogin(true); showLoginError('Google did not return a result. Try again or use the alternative method.'); }
   }, 60000);
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  let fallbackToRedirect = false;
   try {
+    // مهم: signInWithPopup لازم تتنادى مباشرة من الضغطة (من غير أي await قبلها) وإلا المتصفح يحجب النافذة
     const result = await auth.signInWithPopup(provider);
     if (attempt !== _googleAttempt) return;
     _googleFails = 0; _afterGoogleSuccess();
-    showToast(`Welcome, my friend${(result.user && result.user.displayName) || 'friend'} 👋`, 'success');
+    showToast(`Welcome, ${(result.user && result.user.displayName) || 'friend'} 👋`, 'success');
   } catch (error) {
     if (attempt !== _googleAttempt) return;
     const code = error && error.code;
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') {
-      // Sometimes the window closes after the login is actually successful— Wait a moment and make sure
-      await new Promise(r => setTimeout(r, 1600));
-      if (auth.currentUser) { _afterGoogleSuccess(); }
+      // أحياناً النافذة بتقفل بعد نجاح الدخول فعلاً — نستنى لحد 4 ثواني ونتأكد
+      let ok = !!auth.currentUser;
+      for (let i = 0; i < 8 && !ok; i++) { await new Promise(r => setTimeout(r, 500)); ok = !!auth.currentUser; }
+      if (ok) { _afterGoogleSuccess(); }
       else { _googleFails++; if (_googleFails >= 2) showAltLogin(true); }
     } else if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-      // v20.10.8 — do not leave the user stuck: retry automatically in the same window.
-      showToast('Pop-up unavailable — signing in inside this window...', 'info');
-      return loginWithGoogleRedirect();
+      if (forcePopup === true) { showAltLogin(true); showLoginError('Your browser blocked the Google window. Allow pop-ups for this site and try again.'); }
+      else fallbackToRedirect = true;
     } else {
       showAltLogin(true);
-      showLoginError(_loginErrorText(code) || ('Unable toLogin' + (code ? ` (${code})` : '')));
+      showLoginError(_loginErrorText(code) || ('Sign-in failed' + (code ? ` (${code})` : '')));
     }
   } finally {
     clearTimeout(guard);
     if (attempt === _googleAttempt) { window._googleBusy = false; setGoogleBusy(false); }
   }
+  // تحويل تلقائي بعد ما نفك قفل الزر (قبل كده كان بيتجاهل بالغلط لأن الزر لسه "مشغول")
+  if (fallbackToRedirect) {
+    showToast('Pop-up is unavailable — signing in in this window...', 'info');
+    return loginWithGoogleRedirect();
+  }
+}
+// الزر البديل: لو النافذة هي اللي فشلت نجرّب التحويل، ولو التحويل هو اللي فشل نجرّب النافذة
+function loginWithGoogleAlt() {
+  return window._lastGoogleMethod === 'redirect' ? loginWithGoogle(true) : loginWithGoogleRedirect();
 }
 async function loginWithGoogleRedirect() {
   const now = Date.now();
   if (window._googleBusy && now - (window._googleStartedAt || 0) < 1500) return;
   window._googleBusy = true; window._googleStartedAt = now; setGoogleBusy(true); clearLoginError();
+  window._lastGoogleMethod = 'redirect';
+  try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); } catch (e) {}
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   showAuthLoading('Redirecting you to Google...');
