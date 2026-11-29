@@ -1145,52 +1145,12 @@ async function saveRolePermissions() {
    ========================================================= */
 function switchLoginMethod(method) {
   currentLoginMethod = method;
-  ['google', 'guest'].forEach(m => {
+  ['google'].forEach(m => {
     const tab = document.getElementById('loginTab' + m.charAt(0).toUpperCase() + m.slice(1));
     const panel = document.getElementById('loginPanel' + m.charAt(0).toUpperCase() + m.slice(1));
     if (tab) tab.classList.toggle('active', m === method);
     if (panel) panel.classList.toggle('hidden', m !== method);
   });
-}
-
-function loginAsGuest() {
-  currentUser = {
-    uid: 'guest-local-user', // تثبيت الـ UID للزائر عشان ميتمسحش بالغلط مع كل Refresh
-    displayName: 'زائر (Guest)',
-    email: 'guest@a7sbly.local',
-    isAnonymous: true,
-    providerData: [{ providerId: 'guest' }]
-  };
-  
-  // لازم ننادي دي عشان تمسح بيانات الحساب اللي كان متعلم قبله لو فيه
-  handleUserSwitch(currentUser.uid); 
-  
-  if (!window._guestSilent) showToast('مرحباً بك في وضع الزائر 👋', 'success');
-  hideLoginWall();
-  const userProfile = document.getElementById('userProfile');
-  if (userProfile) {
-    userProfile.classList.remove('hidden');
-    userProfile.classList.add('flex');
-  }
-  const footerSync = document.getElementById('footerSyncStatus');
-  setSyncStatusUI('guest');
-  userRole = 'free';
-  isSuperAdmin = false;
-  loadLocalData();
-  loadInventory();
-  loadRecurring();
-  loadAuditLog();
-  loadCatBudgets();
-  loadChargeMachines();
-  loadClientPhones();
-  refreshAll();
-  syncModeForCurrentUser();
-  navigateSegmented('home');
-  applyRoleUI();
-  updatePinUI();
-  scheduleAppTour(800);
-  scheduleBackupCheck();
-  scheduleLibPrefetch();
 }
 
 function setEmailMode(mode) {
@@ -1900,14 +1860,10 @@ function logout() {
     return;
   }
   if (!currentUser) return;
-  if (isRealCloudUser()) {
-    openConfirm('تسجيل الخروج؟', 'سيتم إنهاء الجلسة. بياناتك محفوظة في السحابة بأمان.', () => auth.signOut());
-  } else {
-    openConfirm('الخروج من وضع الزائر؟', 'بيانات الزائر محفوظة على هذا الجهاز فقط ومنفصلة تماماً عن أي حساب، وهتلاقيها لما تدخل كزائر تاني.', () => { localStorage.removeItem(GUEST_SESSION_KEY); applySignedOutState(); });
-  }
+  openConfirm('تسجيل الخروج؟', 'سيتم إنهاء الجلسة. بياناتك محفوظة في السحابة بأمان.', () => auth.signOut());
 }
 function logoutFromLock() {
-  if (isRealCloudUser()) auth.signOut(); else { localStorage.removeItem(GUEST_SESSION_KEY); applySignedOutState(); }
+  if (isRealCloudUser()) auth.signOut(); else applySignedOutState();
 }
 
 /* =========================================================
@@ -1973,10 +1929,6 @@ function isRealCloudUser() {
 
 function setSyncStatusUI(state, detail = '') {
   const footerSync = document.getElementById('footerSyncStatus');
-  const guestBanner = document.getElementById('guestSyncWarningBanner');
-  if (guestBanner) {
-    guestBanner.classList.toggle('hidden', state !== 'guest');
-  }
   if (!footerSync) return;
   if (state === 'syncing') {
     footerSync.className = 'text-amber-400 flex items-center gap-1.5 font-black';
@@ -1986,7 +1938,7 @@ function setSyncStatusUI(state, detail = '') {
     footerSync.innerHTML = `<i class="fa-solid fa-cloud"></i> <span>متزامن سحابياً ${detail ? '(' + escapeHTML(detail) + ')' : '✓'}</span>`;
   } else if (state === 'guest') {
     footerSync.className = 'text-orange-400 flex items-center gap-1.5 font-black';
-    footerSync.innerHTML = `<i class="fa-solid fa-user-secret"></i> <span>وضع الزائر (محلي فقط)</span>`;
+    footerSync.innerHTML = `<i class="fa-solid fa-cloud-slash"></i> <span>غير مسجّل — محلي فقط</span>`;
   } else if (state === 'error') {
     footerSync.className = 'text-rose-400 flex items-center gap-1.5 font-black';
     footerSync.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>خطأ في المزامنة: ${escapeHTML(detail)}</span>`;
@@ -2210,32 +2162,12 @@ async function loadCloudData(uid) {
 async function manualCloudSyncNow() {
   if (!currentUser) { showToast('سجّل الدخول أولاً', 'error'); return; }
   if (!isRealCloudUser()) {
-    showToast('أنت في وضع الزائر المحلي! سجّل بحساب Google لمزامنة بياناتك بين الأجهزة.', 'error');
+    showToast('أنت غير مسجّل دخول. سجّل بحساب Google لمزامنة بياناتك بين الأجهزة.', 'error');
     return;
   }
   showToast('جاري مزامنة البيانات مع السحابة الآن...', 'info');
   await loadCloudData(wsUid());
   showToast('تمت المزامنة الكاملة بين الأجهزة بنجاح ✓', 'success');
-}
-
-async function upgradeGuestToGoogle() {
-  const localTxBackup = [...transactions];
-  const localInvBackup = [...inventoryItems];
-  const localRecBackup = [...recurringExpenses];
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  try {
-    const result = await auth.signInWithPopup(provider);
-    if (result && result.user) {
-      transactions = mergeTransactions(transactions, localTxBackup);
-      if (localInvBackup.length && !inventoryItems.length) inventoryItems = localInvBackup;
-      if (localRecBackup.length && !recurringExpenses.length) recurringExpenses = localRecBackup;
-      saveLocalData();
-      showToast('تم ربط حسابك ونقل بياناتك للسحابة بنجاح 🎉', 'success');
-    }
-  } catch (err) {
-    showToast('تعذر ربط الحساب: ' + (err.message || err.code), 'error');
-  }
 }
 
 /* =========================================================
@@ -5768,7 +5700,7 @@ function closeGuestImportModal(dismiss) {
   if (dismiss && isRealCloudUser() && !lsGet(GUEST_IMPORT_KEY)) lsSet(GUEST_IMPORT_KEY, 'dismissed');
 }
 function maybeOfferGuestImport() {
-  if (!isRealCloudUser() || window._guestUpgradeInProgress) return;
+  if (!isRealCloudUser()) return;
   if (lsGet(GUEST_IMPORT_KEY)) return;
   if (!guestHasData()) return;
   openGuestImportModal();
@@ -5802,16 +5734,6 @@ function importGuestData() {
   syncToCloud();
   showToast('تم نقل بيانات الزائر إلى حسابك ✓', 'success');
 }
-(function hookGuestUpgrade() {
-  const orig = window.upgradeGuestToGoogle;
-  if (typeof orig !== 'function') return;
-  window.upgradeGuestToGoogle = async function () {
-    window._guestUpgradeInProgress = true;      // الدالة دي بتنقل البيانات بنفسها، فمش هنسأل تاني
-    try { await orig.apply(this, arguments); if (isRealCloudUser()) lsSet(GUEST_IMPORT_KEY, 'imported'); }
-    finally { window._guestUpgradeInProgress = false; }
-  };
-})();
-
 /* ---------- 6) تذكير النسخ الاحتياطي الأسبوعي ---------- */
 let _backupCheckTimer = null;
 function scheduleBackupCheck() { clearTimeout(_backupCheckTimer); _backupCheckTimer = setTimeout(checkBackupReminder, 9000); }
@@ -5876,8 +5798,6 @@ window.addEventListener('DOMContentLoaded', () => updateConnectivityUI(false));
 /* ---------- 8) الملف الشخصي ---------- */
 function refreshProfileExtras() {
   const real = isRealCloudUser();
-  const banner = document.getElementById('profileGuestBanner');
-  if (banner) banner.hidden = real || !currentUser;
   const pill = document.getElementById('profileSyncPill');
   if (pill) {
     const off = navigator.onLine === false;
@@ -5888,7 +5808,7 @@ function refreshProfileExtras() {
   const imp = document.getElementById('profileImportTile');
   if (imp) imp.hidden = !(real && guestHasData());
   const lbl = document.getElementById('profileLogoutLabel');
-  if (lbl) lbl.textContent = real ? 'تسجيل الخروج' : 'الخروج من وضع الزائر';
+  if (lbl) lbl.textContent = 'تسجيل الخروج';
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -8307,9 +8227,8 @@ async function handleRedirectResult() {
     const ib = document.getElementById('loginInstallBtn'); if (ib) ib.hidden = isAppStandalone();
     return r;
   };
-  // وضع الزائر اتشال: أي جلسة زائر قديمة على الجهاز بتتمسح، ولو حد نادى الدالة بترجّعه لشاشة الدخول
+  // وضع الزائر اتشال: أي جلسة زائر قديمة على الجهاز بتتمسح
   try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
-  window.loginAsGuest = function () { try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {} showLoginWall(); };
   const oh = window.hideAuthLoading;
   window.hideAuthLoading = function () {
     const r = oh.apply(this, arguments);

@@ -1,0 +1,6 @@
+# مفاتيح التوقيع والأسرار — لا تُرفع أبداً
+*.jks
+*.keystore
+*.pem
+.env
+node_modules/

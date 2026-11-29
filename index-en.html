@@ -33,7 +33,7 @@ function a7SwitchLang(){
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="tailwind-en.css?v=20.11.1">
+  <link rel="stylesheet" href="tailwind-en.css?v=20.11.2">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -44,11 +44,11 @@ function a7SwitchLang(){
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js" integrity="sha384-V+JDBdDUVJZg+P+FfMHPBpwRwZ/naAJin/v9bip69lHtHGBcZWXLCLA7SyOBX3QF" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-storage-compat.js" integrity="sha384-nTT69180wF6j2ZwBDbXzByFz0TFsSjMChXkzK9o1gUzu9o6WopS8RN0utzpRIcj9" crossorigin="anonymous"></script>
 
-  <link rel="stylesheet" href="styles-en.css?v=20.11.1">
+  <link rel="stylesheet" href="styles-en.css?v=20.11.2">
 
   <!-- Driver.js for Elegant Tutorial -->
-  <link rel="stylesheet" href="driver.css?v=20.11.1">
-  <script src="driver.js?v=20.11.1"></script>
+  <link rel="stylesheet" href="driver.css?v=20.11.2">
+  <script src="driver.js?v=20.11.2"></script>
 
 
   <style>
@@ -315,15 +315,15 @@ function a7SwitchLang(){
         <!-- 2. Center Mode Switcher Pill -->
         <button id="modeSwitcherBtn" onclick="toggleAppMode()" class="owner-only mode-pill-btn shrink-0" title="Switch usage mode">
           <i id="modeSwitchIcon" class="fa-solid fa-store"></i>
-          <span id="modeSwitchLabel">The shop</span>
+          <span id="modeSwitchLabel">Shop</span>
         </button>
 
         <!-- 3. Right Minimal Icons -->
         <div class="flex items-center gap-2 shrink-0">
           <button id="headerInstallBtn" onclick="showMobileInstallModal()" class="hidden"></button>
-          <button type="button" id="a7LangToggle" onclick="a7SwitchLang()" aria-label="Switch language" title="التبديل إلى العربية" class="lang-toggle-btn">ع</button>
+          <button type="button" id="a7LangToggle" onclick="a7SwitchLang()" aria-label="Switch language" title="Switch to Arabic" class="lang-toggle-btn">ع</button>
 
-          <button onclick="openQuickAdd()" aria-haspopup="dialog" aria-label="Add a new process"
+          <button onclick="openQuickAdd()" aria-haspopup="dialog" aria-label="Add a new transaction"
             class="perm-add-any hidden md:flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-orange-600 to-orange-500 text-white font-black text-xs shadow hover:brightness-110 transition">
             <i class="fa-solid fa-plus"></i>
             <span>Add</span>
@@ -371,11 +371,11 @@ function a7SwitchLang(){
         <div id="portalTotalIncome" class="text-xl font-black text-emerald-500">0 EGP</div>
       </div>
       <div class="bg-white dark:bg-dark-900 p-4 rounded-2xl border border-slate-200 dark:border-dark-800">
-        <div class="text-[11px] font-bold text-slate-400 mb-1">That’s left for you</div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1">Still owed by you</div>
         <div id="portalTotalDue" class="text-xl font-black text-cyan-500">0 EGP</div>
       </div>
       <div class="bg-white dark:bg-dark-900 p-4 rounded-2xl border border-slate-200 dark:border-dark-800">
-        <div class="text-[11px] font-bold text-slate-400 mb-1">Worthy of you</div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1">Owed to you</div>
         <div id="portalTotalPayable" class="text-xl font-black text-purple-500">0 EGP</div>
       </div>
     </div>
@@ -388,17 +388,17 @@ function a7SwitchLang(){
         </div>
         <div>
           <h3 class="text-sm font-black text-slate-900 dark:text-white">Send a transaction proposal or record an amount</h3>
-          <p class="text-[10px] text-slate-400">The application will be sent to the store for review and acceptance and will not appear in the accounts officially until after approval.</p>
+          <p class="text-[10px] text-slate-400">Your request will be sent to the shop for review and won’t appear in the accounts officially until it’s approved.</p>
         </div>
       </div>
       <form onsubmit="submitClientPendingRequest(event)" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Operation type</label>
+            <label class="field-label">Transaction type</label>
             <select id="portalReqType" class="form-input">
-              <option value="debt_receivable">Debt/account owed (by you)</option>
-              <option value="income">Payment/revenue payment</option>
-              <option value="expense">Addal expense/service</option>
+              <option value="debt_receivable">Debt / amount you owe</option>
+              <option value="income">Payment / income</option>
+              <option value="expense">Extra expense / service</option>
             </select>
           </div>
           <div>
@@ -419,7 +419,7 @@ function a7SwitchLang(){
     <div class="bg-white dark:bg-dark-900 rounded-3xl border border-slate-200 dark:border-dark-800 overflow-hidden">
       <div class="p-4 border-b border-slate-100 dark:border-dark-800 flex items-center justify-between">
         <h3 class="text-sm font-black"><i class="fa-solid fa-list-check text-orange-500"></i> Transaction history</h3>
-        <span id="portalTxCount" class="text-[11px] font-bold text-slate-400">0 transaction</span>
+        <span id="portalTxCount" class="text-[11px] font-bold text-slate-400">0 transactions</span>
       </div>
       <div class="overflow-x-auto mobile-table-wrap">
         <table class="w-full text-right text-xs">
@@ -484,7 +484,7 @@ function a7SwitchLang(){
     <!-- Member card (when the balances are hidden from him) -->
     <section id="teamHomeCard" class="team-home no-print" data-mob-view="home" data-mob-display="block" hidden>
       <div class="team-home-ic"><i class="fa-solid fa-people-group"></i></div>
-      <div><b>You work within a team <span id="teamHomeName"></span></b><small>Use button <i class="fa-solid fa-plus"></i> To add the operations you are allowed to do.</small></div>
+      <div><b>You’re working within a team <span id="teamHomeName"></span></b><small>Use the <i class="fa-solid fa-plus"></i> button to add the transactions you’re allowed to add.</small></div>
     </section>
 
 <!-- ===== DESKTOP HERO: Balance chip+ Lockers+ theActions ===== -->
@@ -511,7 +511,7 @@ function a7SwitchLang(){
         <div id="desktopWalletsStrip" class="dk-wallets"></div>
         <button type="button" onclick="openChargeMachines()" class="perm-machines business-only mc-card dk-mc">
           <span class="mc-card-ic"><i class="fa-solid fa-bolt"></i></span>
-          <span class="mc-card-tx"><b>Charge machines</b><small class="js-mc-sub">Click to add the first machine</small></span>
+          <span class="mc-card-tx"><b>Charge machines</b><small class="js-mc-sub">Tap to add your first machine</small></span>
           <span class="mc-card-bal"><b class="money-val js-mc-total">0</b><small>EGP</small></span>
         </button>
         <div class="ft-action-grid dk-actions">
@@ -519,8 +519,8 @@ function a7SwitchLang(){
           <button onclick="openModal('expense')" class="perm-addExpense ft-action-btn"><div class="ft-action-circle text-rose-500"><i class="fa-solid fa-receipt"></i></div><span class="ft-action-label">Expense</span></button>
           <button onclick="openModal('charity')" data-feature="charity" class="perm-addExpense ft-action-btn"><div class="ft-action-circle text-amber-500"><i class="fa-solid fa-hand-holding-heart"></i></div><span class="ft-action-label">Charity</span></button>
           <button onclick="openBudgetModal()" class="owner-only personal-only ft-action-btn"><div class="ft-action-circle text-cyan-500"><i class="fa-solid fa-chart-pie"></i></div><span class="ft-action-label">Budget</span></button>
-          <button onclick="openModal('debt_receivable')" class="perm-debts business-only ft-action-btn"><div class="ft-action-circle text-cyan-500"><i class="fa-solid fa-user-plus"></i></div><span class="ft-action-label">New religion</span></button>
-          <button onclick="openShiftSettlementModal()" class="owner-only business-only ft-action-btn"><div class="ft-action-circle text-orange-500"><i class="fa-solid fa-calendar-check"></i></div><span class="ft-action-label">Closing today</span></button>
+          <button onclick="openModal('debt_receivable')" class="perm-debts business-only ft-action-btn"><div class="ft-action-circle text-cyan-500"><i class="fa-solid fa-user-plus"></i></div><span class="ft-action-label">New debt</span></button>
+          <button onclick="openShiftSettlementModal()" class="owner-only business-only ft-action-btn"><div class="ft-action-circle text-orange-500"><i class="fa-solid fa-calendar-check"></i></div><span class="ft-action-label">Close the day</span></button>
         </div>
       </div>
     </section>
@@ -580,7 +580,7 @@ function a7SwitchLang(){
         </button>
         <button onclick="openModal('debt_receivable')" class="perm-debts business-only ft-action-btn">
           <div class="ft-action-circle text-cyan-500"><i class="fa-solid fa-user-plus"></i></div>
-          <span class="ft-action-label">New religion</span>
+          <span class="ft-action-label">New debt</span>
         </button>
         <button onclick="openShiftSettlementModal()" class="owner-only business-only ft-action-btn">
           <div class="ft-action-circle text-orange-500"><i class="fa-solid fa-calendar-check"></i></div>
@@ -608,14 +608,14 @@ function a7SwitchLang(){
       <div class="business-only grid grid-cols-2 gap-2.5">
         <div onclick="navigateSegmented('debts')" class="perm-debts mob-debt-card-rec p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 cursor-pointer active:scale-95 transition">
           <div class="text-[10px] font-bold text-emerald-500 flex items-center justify-between">
-            <span>I have people</span>
+            <span>Owed to me</span>
             <i class="fa-solid fa-arrow-left text-[9px]"></i>
           </div>
           <div id="mobCardDebtRec" class="mob-debt-card-val money-val text-base font-black text-white mt-1.5">0 EGP</div>
         </div>
         <div onclick="navigateSegmented('debts')" class="perm-debts mob-debt-card-pay p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 cursor-pointer active:scale-95 transition">
           <div class="text-[10px] font-bold text-rose-500 flex items-center justify-between">
-            <span>Ali for the people</span>
+            <span>I owe</span>
             <i class="fa-solid fa-arrow-left text-[9px]"></i>
           </div>
           <div id="mobCardDebtPay" class="mob-debt-card-val money-val text-base font-black text-white mt-1.5">0 EGP</div>
@@ -652,10 +652,10 @@ function a7SwitchLang(){
       <div class="overflow-x-auto mobile-table-wrap pb-1">
         <div class="flex gap-1.5 min-w-max">
           <button class="period-btn active" data-period="all" onclick="setPeriod('all')">All</button>
-          <button class="period-btn" data-period="today" onclick="setPeriod('today')">today</button>
-          <button class="period-btn" data-period="week" onclick="setPeriod('week')">week</button>
-          <button class="period-btn" data-period="month" onclick="setPeriod('month')">month</button>
-          <button class="period-btn" data-period="year" onclick="setPeriod('year')">Sunnah</button>
+          <button class="period-btn" data-period="today" onclick="setPeriod('today')">Today</button>
+          <button class="period-btn" data-period="week" onclick="setPeriod('week')">Week</button>
+          <button class="period-btn" data-period="month" onclick="setPeriod('month')">Month</button>
+          <button class="period-btn" data-period="year" onclick="setPeriod('year')">Year</button>
           <button class="period-btn" data-period="custom" onclick="setPeriod('custom')">Custom 📅</button>
         </div>
       </div>
@@ -755,7 +755,7 @@ function a7SwitchLang(){
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="bg-emerald-500/10 rounded-xl p-2.5">
-            <div class="text-[10px] font-bold text-emerald-500">I have people</div>
+            <div class="text-[10px] font-bold text-emerald-500">Owed to me</div>
             <div id="statDebtReceivable" class="money-val text-sm font-black text-emerald-500 mt-1">0</div>
           </div>
           <div class="bg-rose-500/10 rounded-xl p-2.5">
@@ -830,12 +830,12 @@ function a7SwitchLang(){
         <div id="pcStats" class="pc-stats"></div>
         <div class="pc-chart">
           <canvas id="profitCurveChart" aria-label="Earnings curve"></canvas>
-          <div id="pcEmpty" class="pc-empty" hidden><i class="fa-solid fa-chart-line"></i><span>There are not enough operations in this period</span></div>
+          <div id="pcEmpty" class="pc-empty" hidden><i class="fa-solid fa-chart-line"></i><span>Not enough transactions in this period</span></div>
         </div>
         <button type="button" id="pcToggle" class="pc-toggle" onclick="pcToggleTable()"><i class="fa-solid fa-table"></i> <span>View follow-up schedule</span></button>
         <div id="pcTableWrap" class="pc-table-wrap" hidden>
           <table class="pc-table">
-            <thead><tr><th>Period</th><th>revenue</th><th>Expense</th><th>Profit</th><th>Cumulative</th></tr></thead>
+            <thead><tr><th>Period</th><th>Revenue</th><th>Expense</th><th>Profit</th><th>Cumulative</th></tr></thead>
             <tbody id="pcTbody"></tbody>
           </table>
         </div>
@@ -845,7 +845,7 @@ function a7SwitchLang(){
         <svg class="pc-lock-demo" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97316" stop-opacity=".35"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></linearGradient></defs><path d="M0 70 C30 60 45 75 75 55 S120 40 150 45 S210 20 240 28 S280 8 300 12 L300 90 L0 90Z" fill="url(#pcg)"/><path d="M0 70 C30 60 45 75 75 55 S120 40 150 45 S210 20 240 28 S280 8 300 12" fill="none" stroke="#f97316" stroke-width="2.5"/></svg>
         <div class="pc-lock-box">
           <div class="pc-lock-ic"><i class="fa-solid fa-lock"></i></div>
-          <b>Profits curve for Pro subscribers</b>
+          <b>Profit curve for Pro subscribers</b>
           <p>Track your net profit day by day, and see the best day, the profit trend, and a complete tracking schedule.</p>
           <button type="button" class="pc-cta" onclick="openProUpsell()"><i class="fa-solid fa-crown"></i> Learn more about Pro</button>
         </div>
@@ -874,7 +874,7 @@ function a7SwitchLang(){
             <button class="filter-pill active" data-filter="all" onclick="filterTransactions('all')">All</button>
             <button class="filter-pill" data-filter="expense" onclick="filterTransactions('expense')">Expenses</button>
             <button class="filter-pill" data-filter="income" onclick="filterTransactions('income')">Revenue</button>
-            <button class="filter-pill" data-filter="charity" onclick="filterTransactions('charity')">Good</button>
+            <button class="filter-pill" data-filter="charity" onclick="filterTransactions('charity')">Charity</button>
           </div>
           <div class="relative">
             <input type="text" id="searchInput" oninput="debouncedRenderTransactions()" placeholder="Search..."
@@ -894,7 +894,7 @@ function a7SwitchLang(){
               <th>Transaction</th>
               <th>Client</th>
               <th>Payment</th>
-              <th>time</th>
+              <th>Time</th>
               <th>Amount</th>
               <th class="text-center">Actions</th>
             </tr>
@@ -914,7 +914,7 @@ function a7SwitchLang(){
         <div class="w-14 h-14 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-3">
           <i class="fa-solid fa-box-open text-2xl"></i>
         </div>
-        <p class="text-sm font-black">There are no operations</p>
+        <p class="text-sm font-black">No transactions yet</p>
       </div>
     </section>
 
@@ -924,14 +924,14 @@ function a7SwitchLang(){
         <div class="db-head-top">
           <h3 class="db-title"><i class="fa-solid fa-handshake"></i> Debt record</h3>
           <div class="db-add">
-            <button type="button" onclick="openModal('debt_receivable')" class="perm-debts db-add-btn rec"><i class="fa-solid fa-plus"></i> Receivable</button>
-            <button type="button" onclick="openModal('debt_payable')" class="perm-debts db-add-btn pay"><i class="fa-solid fa-plus"></i> A debt on me</button>
+            <button type="button" onclick="openModal('debt_receivable')" class="perm-debts db-add-btn rec"><i class="fa-solid fa-plus"></i> Owed to me</button>
+            <button type="button" onclick="openModal('debt_payable')" class="perm-debts db-add-btn pay"><i class="fa-solid fa-plus"></i> I owe</button>
           </div>
         </div>
         <div id="debtsSummary" class="totals-only tx-summary"></div>
         <div class="db-tools">
           <div id="debtFilterChips" class="db-chips"></div>
-          <select id="debtSort" onchange="renderDebts()" class="cl-sort" aria-label="Debt arrangement">
+          <select id="debtSort" onchange="renderDebts()" class="cl-sort" aria-label="Sort debts">
             <option value="urgency">Most urgent</option>
             <option value="amount">Highest amount</option>
             <option value="newest">Latest</option>
@@ -943,8 +943,8 @@ function a7SwitchLang(){
         <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto mb-3">
           <i class="fa-solid fa-circle-check text-2xl"></i>
         </div>
-        <p class="text-sm font-black">Clean notebook</p>
-        <p class="text-[11px] text-slate-400 font-bold mt-1">There are no matching debts</p>
+        <p class="text-sm font-black">All clear</p>
+        <p class="text-[11px] text-slate-400 font-bold mt-1">No matching debts</p>
       </div>
     </section>
 
@@ -953,10 +953,10 @@ function a7SwitchLang(){
     <section id="panelClients" data-mob-view="clients" data-mob-display="block" class="business-only ft-glass-panel hidden bg-white dark:bg-dark-900 rounded-2xl border border-slate-200 dark:border-dark-800 overflow-hidden no-print">
       <div class="p-3 border-b border-slate-100 dark:border-dark-800">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <h3 class="text-sm font-black">Customer book</h3>
-          <select id="clientSort" onchange="renderClients()" class="cl-sort" aria-label="Customer arrangement">
+          <h3 class="text-sm font-black">Client ledger</h3>
+          <select id="clientSort" onchange="renderClients()" class="cl-sort" aria-label="Sort clients">
             <option value="debt">Highest debt</option>
-            <option value="recent">Most recent transaction</option>
+            <option value="recent">Most recent activity</option>
             <option value="count">Most transactions</option>
             <option value="name">Name</option>
           </select>
@@ -974,14 +974,14 @@ function a7SwitchLang(){
         <div class="w-14 h-14 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-3">
           <i class="fa-solid fa-user-group text-2xl"></i>
         </div>
-        <p class="text-sm font-black">There are no clients</p>
+        <p class="text-sm font-black">No clients yet</p>
       </div>
     </section>
 
     <!-- Inventory Panel (Spare parts store) -->
     <section id="panelInventory" data-mob-view="manage" data-mob-display="block" class="business-only ft-glass-panel hidden bg-white dark:bg-dark-900 rounded-2xl border border-slate-200 dark:border-dark-800 overflow-hidden no-print">
       <div class="p-3 border-b border-slate-100 dark:border-dark-800 flex items-center justify-between gap-2">
-        <h3 class="text-sm font-black"><i class="fa-solid fa-boxes-stacked text-orange-500"></i> Manage spare parts and tools store</h3>
+        <h3 class="text-sm font-black"><i class="fa-solid fa-boxes-stacked text-orange-500"></i> Spare parts & tools inventory</h3>
         <button onclick="openInventoryModal()" class="px-3 py-2 rounded-lg bg-orange-500 text-white font-black text-xs">
           <i class="fa-solid fa-plus"></i> Add a new category
         </button>
@@ -991,7 +991,7 @@ function a7SwitchLang(){
         <div class="w-14 h-14 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-3">
           <i class="fa-solid fa-box-archive text-2xl"></i>
         </div>
-        <p class="text-sm font-black">The warehouse is empty</p>
+        <p class="text-sm font-black">Inventory is empty</p>
       </div>
     </section>
 
@@ -1007,7 +1007,7 @@ function a7SwitchLang(){
         <table class="w-full text-right text-xs">
           <thead>
             <tr class="text-[10px] font-black text-slate-400 bg-slate-50 dark:bg-dark-850">
-              <th class="py-2.5 px-3">Time and date</th>
+              <th class="py-2.5 px-3">Date & time</th>
               <th class="py-2.5 px-3">Event type</th>
               <th class="py-2.5 px-3">Details</th>
             </tr>
@@ -1050,12 +1050,12 @@ function a7SwitchLang(){
     </button>
     <button onclick="navigateSegmented('manage')" class="perm-inventory mob-nav-btn" data-mob-tab="manage">
       <i class="fa-solid fa-boxes-stacked"></i>
-      <span id="mobManageLabel">The store</span>
+      <span id="mobManageLabel">Inventory</span>
     </button>
   </nav>
 
   <!-- ===== List ofAdd (+) ===== -->
-  <button type="button" id="desktopFab" class="perm-add-any qa-fab no-print" onclick="openQuickAdd()" aria-label="Add process" aria-haspopup="dialog" aria-expanded="false">
+  <button type="button" id="desktopFab" class="perm-add-any qa-fab no-print" onclick="openQuickAdd()" aria-label="Add transaction" aria-haspopup="dialog" aria-expanded="false">
     <i class="fa-solid fa-plus"></i><span>Add</span>
   </button>
 
@@ -1064,24 +1064,24 @@ function a7SwitchLang(){
     <div class="qa-panel">
       <div class="qa-handle" aria-hidden="true"></div>
       <div class="qa-head">
-        <div><b id="qaTitle">New addition</b><small>Choose the type of operation</small></div>
+        <div><b id="qaTitle">New entry</b><small>Choose the transaction type</small></div>
         <button type="button" class="qa-x" onclick="closeQuickAdd()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div class="qa-sec">Financial operations</div>
+      <div class="qa-sec">Transactions</div>
       <div class="qa-grid">
-        <button type="button" class="perm-addIncome qa-tile" style="--c:#10b981" onclick="quickAdd('income')"><span class="qa-ic"><i class="fa-solid fa-circle-arrow-down"></i></span><span class="qa-tx"><b>Add income</b><small>Revenue or sales</small></span></button>
-        <button type="button" class="perm-addExpense qa-tile" style="--c:#f43f5e" onclick="quickAdd('expense')"><span class="qa-ic"><i class="fa-solid fa-receipt"></i></span><span class="qa-tx"><b>Add an expense</b><small>Purchase or commit</small></span></button>
+        <button type="button" class="perm-addIncome qa-tile" style="--c:#10b981" onclick="quickAdd('income')"><span class="qa-ic"><i class="fa-solid fa-circle-arrow-down"></i></span><span class="qa-tx"><b>Add income</b><small>Income or sales</small></span></button>
+        <button type="button" class="perm-addExpense qa-tile" style="--c:#f43f5e" onclick="quickAdd('expense')"><span class="qa-ic"><i class="fa-solid fa-receipt"></i></span><span class="qa-tx"><b>Add expense</b><small>Purchase or commitment</small></span></button>
         <button type="button" class="perm-addExpense qa-tile" data-feature="charity" style="--c:#f59e0b" onclick="quickAdd('charity')"><span class="qa-ic"><i class="fa-solid fa-hand-holding-heart"></i></span><span class="qa-tx"><b>Charity</b><small>Charity or donation</small></span></button>
-        <button type="button" class="owner-only qa-tile personal-only" style="--c:#06b6d4" onclick="quickAdd('budget')"><span class="qa-ic"><i class="fa-solid fa-chart-pie"></i></span><span class="qa-tx"><b>Budget</b><small>Monthly exchange limit</small></span></button>
+        <button type="button" class="owner-only qa-tile personal-only" style="--c:#06b6d4" onclick="quickAdd('budget')"><span class="qa-ic"><i class="fa-solid fa-chart-pie"></i></span><span class="qa-tx"><b>Budget</b><small>Monthly spending limit</small></span></button>
       </div>
 
       <div class="qa-sec business-only">Debts and shop</div>
       <div class="qa-grid business-only">
-        <button type="button" class="perm-debts qa-tile business-only" style="--c:#06b6d4" onclick="quickAdd('debt_receivable')"><span class="qa-ic"><i class="fa-solid fa-handshake"></i></span><span class="qa-tx"><b>Receivable</b><small>Due from a customer</small></span></button>
-        <button type="button" class="perm-debts qa-tile business-only" style="--c:#a855f7" onclick="quickAdd('debt_payable')"><span class="qa-ic"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="qa-tx"><b>A debt on me</b><small>Due to a supplier</small></span></button>
-        <button type="button" class="owner-only qa-tile business-only" style="--c:#f97316" onclick="quickAdd('shift')"><span class="qa-ic"><i class="fa-solid fa-calendar-check"></i></span><span class="qa-tx"><b>Closing today</b><small>Inventory of stairs and shift</small></span></button>
-        <button type="button" class="perm-machines qa-tile business-only" style="--c:#eab308" onclick="quickAdd('machines')"><span class="qa-ic"><i class="fa-solid fa-bolt"></i></span><span class="qa-tx"><b>Charge machines</b><small>Balances and record of adjustments</small></span></button>
+        <button type="button" class="perm-debts qa-tile business-only" style="--c:#06b6d4" onclick="quickAdd('debt_receivable')"><span class="qa-ic"><i class="fa-solid fa-handshake"></i></span><span class="qa-tx"><b>Receivable</b><small>Owed by a client</small></span></button>
+        <button type="button" class="perm-debts qa-tile business-only" style="--c:#a855f7" onclick="quickAdd('debt_payable')"><span class="qa-ic"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="qa-tx"><b>A debt on me</b><small>Owed to a supplier</small></span></button>
+        <button type="button" class="owner-only qa-tile business-only" style="--c:#f97316" onclick="quickAdd('shift')"><span class="qa-ic"><i class="fa-solid fa-calendar-check"></i></span><span class="qa-tx"><b>Closing today</b><small>Drawer count & shift</small></span></button>
+        <button type="button" class="perm-machines qa-tile business-only" style="--c:#eab308" onclick="quickAdd('machines')"><span class="qa-ic"><i class="fa-solid fa-bolt"></i></span><span class="qa-tx"><b>Charge machines</b><small>Balances & adjustment history</small></span></button>
       </div>
     </div>
   </div>
@@ -1092,7 +1092,7 @@ function a7SwitchLang(){
       <div class="al-logo"><span class="al-ring"></span><img src="logo.png" alt="a7sbly"></div>
       <div class="al-name">a7sbly</div>
       <div class="al-sub">Preparing your account...</div>
-      <div id="authSlow" class="al-slow" hidden>The connection is a little slow - we are still trying</div>
+      <div id="authSlow" class="al-slow" hidden>Connection is a bit slow — still trying</div>
     </div>
   </div>
 
@@ -1106,9 +1106,9 @@ function a7SwitchLang(){
         <p class="lg-tag">Your smart financial system for business and home</p>
         <ul class="lg-feats">
           <li><span><i class="fa-solid fa-handshake"></i></span><div><b>Debts and customers</b><small>Track each debt, each customer and the repayment percentage</small></div></li>
-          <li><span><i class="fa-solid fa-bolt"></i></span><div><b>Enable shipping and drawer inventory</b><small>Balances and record modifications for each machine</small></div></li>
-          <li><span><i class="fa-solid fa-chart-area"></i></span><div><b>Reports and earnings</b><small>Earnings curve and summaries ready</small></div></li>
-          <li><span><i class="fa-solid fa-people-group"></i></span><div><b>Empowered team</b><small>Add your employees and decide what they see</small></div></li>
+          <li><span><i class="fa-solid fa-bolt"></i></span><div><b>Charge machines & drawer count</b><small>Balances and adjustment history for each machine</small></div></li>
+          <li><span><i class="fa-solid fa-chart-area"></i></span><div><b>Reports and earnings</b><small>Profit curve and ready-made summaries</small></div></li>
+          <li><span><i class="fa-solid fa-people-group"></i></span><div><b>Team with permissions</b><small>Add your employees and decide what they see</small></div></li>
         </ul>
       </section>
 
@@ -1130,11 +1130,11 @@ function a7SwitchLang(){
         <button id="loginAltBtn" type="button" class="lg-alt" hidden onclick="loginWithGoogleAlt()"><i class="fa-solid fa-arrows-rotate"></i> Not working? Try another way</button>
 
         <div class="lg-trust">
-          <span><i class="fa-solid fa-shield-halved"></i> Insured</span>
+          <span><i class="fa-solid fa-shield-halved"></i> Secure</span>
           <span><i class="fa-solid fa-cloud"></i> Cloud sync</span>
-          <span><i class="fa-solid fa-wifi"></i> It works offline</span>
+          <span><i class="fa-solid fa-wifi"></i> Works offline</span>
         </div>
-        <button id="loginInstallBtn" type="button" class="lg-install" onclick="showMobileInstallModal()"><i class="fa-solid fa-download"></i> Install the application on your device</button>
+        <button id="loginInstallBtn" type="button" class="lg-install" onclick="showMobileInstallModal()"><i class="fa-solid fa-download"></i> Install the app on your device</button>
       </section>
     </div>
   </div>
@@ -1152,7 +1152,7 @@ function a7SwitchLang(){
 
       <form id="transactionForm" onsubmit="handleFormSubmit(event)" class="tx-form">
         <div class="tx-scroll">
-          <div class="tx-types" role="radiogroup" aria-label="Operation type">
+          <div class="tx-types" role="radiogroup" aria-label="Transaction type">
             <label class="tx-type" style="--c:#f43f5e">
               <input type="radio" name="txType" value="expense" class="tx-sr" onchange="onTypeChange()" checked>
               <span><i class="fa-solid fa-circle-arrow-up"></i> Expense</span>
@@ -1181,17 +1181,17 @@ function a7SwitchLang(){
               <input type="number" step="0.01" min="0.01" required id="formAmount" inputmode="decimal" placeholder="0" class="tx-amount-input" autocomplete="off">
               <span class="tx-cur">EGP</span>
             </div>
-            <div class="tx-quick" aria-label="Quick addition of amount">
+            <div class="tx-quick" aria-label="Quick add amount">
               <button type="button" onclick="txAddAmount(10)">+10</button>
               <button type="button" onclick="txAddAmount(50)">+50</button>
               <button type="button" onclick="txAddAmount(100)">+100</button>
               <button type="button" onclick="txAddAmount(500)">+500</button>
-              <button type="button" class="tx-quick-clear" onclick="txAddAmount(0)" aria-label="Clear the amount"><i class="fa-solid fa-delete-left"></i></button>
+              <button type="button" class="tx-quick-clear" onclick="txAddAmount(0)" aria-label="Clear amount"><i class="fa-solid fa-delete-left"></i></button>
             </div>
           </div>
 
           <div class="tx-field">
-            <label class="tx-lbl">Classification</label>
+            <label class="tx-lbl">Category</label>
             <div id="txCatChips" class="tx-chips"></div>
             <select id="formCategory" class="tx-hidden" aria-hidden="true" tabindex="-1"></select>
           </div>
@@ -1202,14 +1202,14 @@ function a7SwitchLang(){
           </div>
 
           <div class="business-only tx-field">
-            <label for="formClient" class="tx-lbl">Customer name <em>Optional</em></label>
+            <label for="formClient" class="tx-lbl">Client name <em>Optional</em></label>
             <div class="tx-icon-in"><i class="fa-solid fa-user"></i><input type="text" id="formClient" list="clientsDatalist" maxlength="60" placeholder="Example: Ahmed" class="tx-in" autocomplete="off"></div>
             <datalist id="clientsDatalist"></datalist>
             <div class="tx-icon-in tx-phone"><i class="fa-brands fa-whatsapp"></i><input type="tel" id="formClientPhone" inputmode="tel" dir="ltr" maxlength="20" placeholder="Customer WhatsApp number (optional)" class="tx-in" autocomplete="off"></div>
           </div>
 
           <div id="debtDueDateWrapper" class="hidden tx-field tx-due">
-            <label for="formDueDate" class="tx-lbl"><i class="fa-solid fa-calendar-check"></i> Payment deadline <em>Optional - we will arrange for you ahead of time</em></label>
+            <label for="formDueDate" class="tx-lbl"><i class="fa-solid fa-calendar-check"></i> Due date <em>Optional — we’ll remind you before the due date</em></label>
             <input type="date" id="formDueDate" class="tx-in">
           </div>
 
@@ -1232,25 +1232,25 @@ function a7SwitchLang(){
               <option value="InstaPay">InstaPay ⚡</option>
               <option value="Vodafone Cash/Wallet">Wallet 📱</option>
               <option value="Visa/bank card">Visa 💳</option>
-              <option value="Bank transfer">Convert 🏦</option>
-              <option value="Pending">Okay</option>
+              <option value="Bank transfer">Transfer 🏦</option>
+              <option value="Pending">On credit</option>
             </select>
           </div>
 
           <details id="txMore" class="tx-more">
-            <summary><i class="fa-solid fa-sliders"></i> Addal details <em>Reference • A copy of an invoice</em><i class="fa-solid fa-chevron-down tx-more-go"></i></summary>
+            <summary><i class="fa-solid fa-sliders"></i> Extra details <em>Reference • Invoice photo</em><i class="fa-solid fa-chevron-down tx-more-go"></i></summary>
             <div class="business-only tx-field">
               <label for="formReference" class="tx-lbl">Ref <em>Optional</em></label>
               <input type="text" id="formReference" maxlength="50" placeholder="INV-1025" class="tx-in" autocomplete="off">
             </div>
             <div class="tx-field">
-              <label class="tx-lbl tx-lbl-row"><span>A copy of the invoice <em>Optional</em></span>
-                <button type="button" id="removeReceiptBtn" onclick="clearReceiptImage()" class="hidden tx-rm"><i class="fa-solid fa-trash-can"></i> remove</button>
+              <label class="tx-lbl tx-lbl-row"><span>Invoice photo <em>Optional</em></span>
+                <button type="button" id="removeReceiptBtn" onclick="clearReceiptImage()" class="hidden tx-rm"><i class="fa-solid fa-trash-can"></i> Remove</button>
               </label>
               <div class="tx-rcpt-row">
                 <label class="tx-rcpt-btn">
                   <i class="fa-solid fa-camera"></i>
-                  <span id="receiptUploadText">Photography/selection</span>
+                  <span id="receiptUploadText">Take / choose photo</span>
                   <input type="file" id="formReceiptFile" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptSelected(event)">
                 </label>
                 <div id="receiptPreviewBox" class="hidden tx-rcpt-prev" onclick="viewReceiptImage(currentReceiptData)">
@@ -1265,7 +1265,7 @@ function a7SwitchLang(){
 
         <div class="tx-foot">
           <button type="button" onclick="closeModal()" class="tx-cancel">Cancel</button>
-          <button type="submit" class="tx-save"><i class="fa-solid fa-check"></i> <span id="submitText">Save the process</span></button>
+          <button type="submit" class="tx-save"><i class="fa-solid fa-check"></i> <span id="submitText">Save transaction</span></button>
         </div>
       </form>
     </div>
@@ -1284,12 +1284,12 @@ function a7SwitchLang(){
         </div>
         <div class="owner-only flex gap-1.5 shrink-0">
           <button onclick="exportClientLedgerPDF()" title="Download a PDF statement of account" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white text-xs font-black flex items-center gap-1.5 shadow">
-            <i class="fa-solid fa-file-pdf"></i> <span class="hidden sm:inline">PDF revealed</span>
+            <i class="fa-solid fa-file-pdf"></i> <span class="hidden sm:inline">PDF statement</span>
           </button>
           <button onclick="copyClientPortalLink()" title="Copy link" class="p-2 rounded-xl bg-orange-500/10 text-orange-500 text-sm">
             <i class="fa-solid fa-link"></i>
           </button>
-          <button onclick="shareClientPortalWhatsApp()" title="Share WhatsApp" class="p-2 rounded-xl bg-emerald-500 text-white text-sm">
+          <button onclick="shareClientPortalWhatsApp()" title="Share on WhatsApp" class="p-2 rounded-xl bg-emerald-500 text-white text-sm">
             <i class="fa-brands fa-whatsapp"></i>
           </button>
           <button onclick="closeClientLedger()" class="w-9 h-9 rounded-xl text-slate-400 flex items-center justify-center">
@@ -1304,11 +1304,11 @@ function a7SwitchLang(){
           <div id="clientTotalIncome" class="money-val text-xs sm:text-sm font-black text-emerald-500 mt-0.5">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-white dark:bg-dark-900 border border-slate-200 dark:border-dark-800 text-center">
-          <div class="text-[9px] text-slate-400 font-bold">The rest of it</div>
+          <div class="text-[9px] text-slate-400 font-bold">Remaining</div>
           <div id="clientTotalReceivable" class="money-val text-xs sm:text-sm font-black text-cyan-500 mt-0.5">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-white dark:bg-dark-900 border border-slate-200 dark:border-dark-800 text-center">
-          <div class="text-[9px] text-slate-400 font-bold">He deserves it</div>
+          <div class="text-[9px] text-slate-400 font-bold">Owed to them</div>
           <div id="clientTotalPayable" class="money-val text-xs sm:text-sm font-black text-purple-500 mt-0.5">0</div>
         </div>
       </div>
@@ -1349,7 +1349,7 @@ function a7SwitchLang(){
       <button onclick="closeReceiptViewer()" class="absolute -top-10 left-0 text-white text-sm font-bold">
         <i class="fa-solid fa-xmark"></i> Close
       </button>
-      <img id="viewerImageFull" src="" class="max-w-full max-h-[80vh] rounded-2xl object-contain" alt="invoice">
+      <img id="viewerImageFull" src="" class="max-w-full max-h-[80vh] rounded-2xl object-contain" alt="Invoice">
       <a id="downloadReceiptLink" href="" download="receipt.jpg" class="mt-3 px-4 py-2 rounded-xl bg-orange-500 text-white font-bold text-xs">
         <i class="fa-solid fa-download"></i> download
       </a>
@@ -1365,7 +1365,7 @@ function a7SwitchLang(){
           <i class="fa-solid fa-money-bill-transfer"></i>
         </div>
         <div class="min-w-0">
-          <h3 class="text-base font-black">Make a payment</h3>
+          <h3 class="text-base font-black">Record a payment</h3>
           <p id="debtPayModalSubtitle" class="text-[10px] text-slate-400 truncate"></p>
         </div>
       </div>
@@ -1377,7 +1377,7 @@ function a7SwitchLang(){
       </div>
       <div class="flex justify-end gap-2 mt-4">
         <button onclick="closeDebtPaymentModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-400">Cancel</button>
-        <button onclick="submitPartialDebtPayment()" class="px-5 py-2.5 rounded-xl text-sm font-black bg-emerald-500 text-white">to be sure</button>
+        <button onclick="submitPartialDebtPayment()" class="px-5 py-2.5 rounded-xl text-sm font-black bg-emerald-500 text-white">Confirm</button>
       </div>
     </div>
   </div>
@@ -1421,15 +1421,15 @@ function a7SwitchLang(){
     <div class="fixed inset-0 bg-black/75" onclick="closeBudgetModal()"></div>
     <div class="relative bg-white dark:bg-dark-900 rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 dark:border-dark-750 p-5 modal-enter cb-card">
       <h3 class="text-base font-black mb-4">Monthly budget</h3>
-      <label class="field-label">Budget in pounds</label>
+      <label class="field-label">Budget (EGP)</label>
       <input id="budgetInput" type="number" min="0" placeholder="15000" class="form-input">
       <div class="cb-sec">
-        <div class="cb-sec-h">Category budget <span>Optional</span></div>
+        <div class="cb-sec-h">Category budgets <span>Optional</span></div>
         <p class="cb-sec-p">Set a monthly limit for each category, and we will alert you when you reach 80% or exceed the limit.</p>
         <div id="catBudgetInputs" class="cb-inputs"></div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button onclick="clearBudget()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-rose-500">delete</button>
+        <button onclick="clearBudget()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-rose-500">Delete</button>
         <button onclick="saveBudget()" class="px-5 py-2.5 rounded-xl text-sm font-black bg-orange-500 text-white">Save</button>
       </div>
     </div>
@@ -1457,7 +1457,7 @@ function a7SwitchLang(){
     <div class="adm-back" onclick="closeAdminPanel()"></div>
     <div class="adm-shell">
       <aside class="adm-nav">
-        <div class="adm-brand"><img src="logo.png" alt=""><div><b>Control panel</b><small>Ahsabli Management</small></div></div>
+        <div class="adm-brand"><img src="logo.png" alt=""><div><b>Admin panel</b><small>a7sbly Admin</small></div></div>
         <nav class="adm-tabs" role="tablist">
           <button id="adminTabOverview" type="button" class="adm-tab on" role="tab" onclick="switchAdminTab('overview')"><i class="fa-solid fa-gauge-high"></i><span>Overview</span></button>
           <button id="adminTabUsers" type="button" class="adm-tab" role="tab" onclick="switchAdminTab('users')"><i class="fa-solid fa-users"></i><span>Users</span></button>
@@ -1470,7 +1470,7 @@ function a7SwitchLang(){
         <header class="adm-top">
           <h3 id="admTitle">Overview</h3>
           <div class="adm-top-acts">
-            <button id="admRefreshBtn" type="button" class="adm-ib" onclick="admRefresh()" aria-label="Update"><i class="fa-solid fa-rotate"></i></button>
+            <button id="admRefreshBtn" type="button" class="adm-ib" onclick="admRefresh()" aria-label="Refresh"><i class="fa-solid fa-rotate"></i></button>
             <button type="button" class="adm-ib" onclick="closeAdminPanel()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
           </div>
         </header>
@@ -1481,10 +1481,10 @@ function a7SwitchLang(){
           <div class="adm-tools">
             <div class="adm-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="usersSearchInput" oninput="filterUsersList()" placeholder="Search by name, email, phone or UID" autocomplete="off"></div>
             <select class="adm-select" onchange="admSetStatusFilter(this.value)" aria-label="Status">
-              <option value="all">All cases</option><option value="active">Active (7 days)</option><option value="month">Active this month</option><option value="idle">Inactive</option><option value="suspended">Suspended</option>
+              <option value="all">All statuses</option><option value="active">Active (7 days)</option><option value="month">Active this month</option><option value="idle">Inactive</option><option value="suspended">Suspended</option>
             </select>
             <select class="adm-select" onchange="admSetSort(this.value)" aria-label="Ranking">
-              <option value="lastLogin">Last entry</option><option value="created">Most recent accession</option><option value="name">Name</option>
+              <option value="lastLogin">Last sign-in</option><option value="created">Newest members</option><option value="name">Name</option>
             </select>
             <button type="button" class="adm-btn" onclick="admExportUsersCSV()"><i class="fa-solid fa-file-csv"></i> Export</button>
           </div>
@@ -1519,12 +1519,12 @@ function a7SwitchLang(){
 
           <h5 class="adm-d-h">Account control</h5>
           <div class="adm-ctl">
-            <label class="adm-lbl">The role</label>
+            <label class="adm-lbl">Role</label>
             <div class="adm-inline">
               <select id="admRoleSelect" class="adm-select"></select>
               <button id="admRoleSave" type="button" class="adm-btn pri" onclick="admSaveRole()">Save the role</button>
             </div>
-            <button id="admPermBtn" type="button" class="adm-btn wide" onclick="admOpenPerms()"><i class="fa-solid fa-sliders"></i> Permissions assigned to the user</button>
+            <button id="admPermBtn" type="button" class="adm-btn wide" onclick="admOpenPerms()"><i class="fa-solid fa-sliders"></i> Custom permissions</button>
             <div id="admReasonWrap">
               <label class="adm-lbl">Reason for suspension (optional - visible to the user)</label>
               <input id="admReason" type="text" maxlength="200" class="form-input" placeholder="Example: usage violation">
@@ -1536,11 +1536,11 @@ function a7SwitchLang(){
           <button id="admViewAsBtn" type="button" class="adm-btn wide viewas-btn" onclick="admOpenViewAs()" hidden><i class="fa-solid fa-user-eye"></i> Open account as its owner (super admin)</button>
 
 
-          <h5 class="adm-d-h">Special notes <small>(User does not see it)</small></h5>
+          <h5 class="adm-d-h">Private notes <small>(not visible to the user)</small></h5>
           <textarea id="admNote" class="form-input adm-note" rows="3" maxlength="1000" placeholder="Write any note about this account..." disabled></textarea>
           <div class="adm-inline between"><small id="admNoteStatus" class="adm-mut"></small><button type="button" class="adm-btn" onclick="admSaveNote()">Save note</button></div>
 
-          <h5 class="adm-d-h">Record of administrative procedures</h5>
+          <h5 class="adm-d-h">Admin action log</h5>
           <div id="admActivity" class="adm-acts"></div>
           <div id="admFullAccess" class="adm-explorer" hidden>
             <div class="adm-exp-head">
@@ -1589,15 +1589,15 @@ function a7SwitchLang(){
           <select id="userPermRole" class="form-input">
             <option value="free">Free</option>
             <option value="personal">Personal</option>
-            <option value="work">Job</option>
+            <option value="work">Work</option>
             <option value="pro">Pro</option>
             <option value="admin">Manager</option>
           </select>
         </div>
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label class="field-label mb-0">Individual powers</label>
-            <button onclick="resetUserPermissionsOverride()" class="text-[10px] font-black text-rose-500">Redo all</button>
+            <label class="field-label mb-0">Individual permissions</label>
+            <button onclick="resetUserPermissionsOverride()" class="text-[10px] font-black text-rose-500">Reset all</button>
           </div>
           <div id="userPermOverrides" class="space-y-2"></div>
         </div>
@@ -1639,21 +1639,21 @@ function a7SwitchLang(){
         <div class="ins-icon"><img src="logo.png" alt="a7sbly"></div>
         <span class="ins-badge"><i class="fa-solid fa-circle-check"></i> Free • No store</span>
       </div>
-      <h3 id="insTitle" class="ins-title">Pin it on <span id="insDevice">Your device</span></h3>
+      <h3 id="insTitle" class="ins-title">Install a7sbly on <span id="insDevice">your device</span></h3>
       <p class="ins-sub">Open it from the home screen like any other app — faster, cleaner, and works even offline.</p>
 
       <ul class="ins-feats">
-        <li><span style="--c:#f59e0b"><i class="fa-solid fa-bolt"></i></span> Instant one-touch unlocking</li>
+        <li><span style="--c:#f59e0b"><i class="fa-solid fa-bolt"></i></span> Opens instantly with one tap</li>
         <li><span style="--c:#10b981"><i class="fa-solid fa-wifi"></i></span> Record your operations even without the Internet</li>
         <li><span style="--c:#06b6d4"><i class="fa-solid fa-expand"></i></span> Full screen without the browser bar</li>
       </ul>
 
       <div id="insIos" class="ins-steps" hidden>
-        <div id="insIosWarn" class="ins-warn" hidden><i class="fa-solid fa-triangle-exclamation"></i> Open the site in <b>Safari</b> So you can install it.</div>
+        <div id="insIosWarn" class="ins-warn" hidden><i class="fa-solid fa-triangle-exclamation"></i> Open the site in <b>Safari</b> to be able to install it.</div>
         <ol>
-          <li><span>1</span><div>Press button <b>Share</b> <i class="fa-solid fa-arrow-up-from-bracket ins-ico"></i> bottom of the screen</div></li>
-          <li><span>2</span><div>to choose <b>«Add to home screen»</b> <i class="fa-regular fa-square-plus ins-ico"></i></div></li>
-          <li><span>3</span><div>Press <b>"addition"</b> You will find the icon on your screen</div></li>
+          <li><span>1</span><div>Tap <b>Share</b> <i class="fa-solid fa-arrow-up-from-bracket ins-ico"></i> at the bottom of the screen</div></li>
+          <li><span>2</span><div>then choose <b>«Add to home screen»</b> <i class="fa-regular fa-square-plus ins-ico"></i></div></li>
+          <li><span>3</span><div>Tap <b>"Add"</b> and you’ll find the icon on your home screen</div></li>
         </ol>
       </div>
       <div id="insManual" class="ins-steps" hidden>
@@ -1670,7 +1670,7 @@ function a7SwitchLang(){
     <div class="pf-card dc-card" onclick="event.stopPropagation()">
       <header class="mc-head">
         <span class="mc-ib tm-ico" aria-hidden="true" style="color:#f97316;background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.3)"><i class="fa-solid fa-receipt"></i></span>
-        <div class="mc-title"><span id="dcTitle">Claim card</span></div>
+        <div class="mc-title"><span id="dcTitle">Payment reminder card</span></div>
         <button type="button" class="mc-ib" onclick="closeDebtCardModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </header>
       <div class="mc-body dc-body">
@@ -1680,7 +1680,7 @@ function a7SwitchLang(){
           <i class="fa-brands fa-whatsapp"></i><span>Send a reminder on the customer’s WhatsApp</span>
         </button>
         <div class="dc-row">
-          <button type="button" class="dc-sec" onclick="shareDebtCardImage()"><i class="fa-solid fa-share-nodes"></i> Share the photo</button>
+          <button type="button" class="dc-sec" onclick="shareDebtCardImage()"><i class="fa-solid fa-share-nodes"></i> Share image</button>
           <a id="downloadDebtCardBtn" class="dc-sec" href="" download="debt-notice.png"><i class="fa-solid fa-download"></i> Save to gallery</a>
         </div>
       </div>
@@ -1693,14 +1693,14 @@ function a7SwitchLang(){
       <div class="w-full flex items-center justify-between pb-3 border-b border-white/10 mb-3 shrink-0">
         <div class="flex items-center gap-2 text-white font-black text-sm">
           <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
-          <span>Pending customer orders (awaiting your approval)</span>
+          <span>Pending client requests (awaiting your approval)</span>
         </div>
         <button onclick="closeClientRequestsModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="text-xs font-bold text-slate-400 mb-2">Requests sent from the customer page:</div>
+      <div class="text-xs font-bold text-slate-400 mb-2">Requests sent from the client page:</div>
       <div id="globalClientRequestsList" class="overflow-y-auto space-y-2.5 flex-1 max-h-[60vh] pr-1"></div>
 
       <button onclick="closeClientRequestsModal()" class="w-full mt-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-black text-xs transition">
@@ -1727,7 +1727,7 @@ function a7SwitchLang(){
           <input type="number" id="calcCost" step="0.01" placeholder="100" class="form-input" oninput="calculateProfit()">
         </div>
         <div>
-          <label class="field-label">Selling price to the customer (EGP)</label>
+          <label class="field-label">Selling price to the client (EGP)</label>
           <input type="number" id="calcPrice" step="0.01" placeholder="150" class="form-input" oninput="calculateProfit()">
         </div>
         <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 mt-4">
@@ -1751,7 +1751,7 @@ function a7SwitchLang(){
       <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
         <div class="flex items-center gap-2 text-white font-black text-sm">
           <i class="fa-solid fa-boxes-stacked text-orange-500"></i>
-          <span id="invModalTitle">Add an item to the warehouse</span>
+          <span id="invModalTitle">Add a stock item</span>
         </div>
         <button onclick="closeInventoryModal()" class="w-8 h-8 rounded-full bg-white/5 text-slate-400 hover:text-white flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
@@ -1760,7 +1760,7 @@ function a7SwitchLang(){
       <form onsubmit="handleInventorySubmit(event)" class="space-y-3">
         <input type="hidden" id="invEditId">
         <div>
-          <label class="field-label">Name of item/item *</label>
+          <label class="field-label">Item name *</label>
           <input type="text" id="invName" required placeholder="Example: Original Samsung A12 screen" class="form-input">
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1769,7 +1769,7 @@ function a7SwitchLang(){
             <input type="number" id="invQty" required min="0" placeholder="5" class="form-input">
           </div>
           <div>
-            <label class="field-label">Piece price (EGP)</label>
+            <label class="field-label">Unit price (EGP)</label>
             <input type="number" id="invPrice" step="0.01" min="0" placeholder="250" class="form-input">
           </div>
         </div>
@@ -1802,9 +1802,9 @@ function a7SwitchLang(){
           <div class="grid grid-cols-2 gap-2">
             <input type="number" id="recAmount" placeholder="Amount (EGP)" class="form-input text-xs">
             <select id="recPeriod" class="form-input text-xs">
-              <option value="monthly">monthly</option>
+              <option value="monthly">Monthly</option>
               <option value="weekly">Weekly</option>
-              <option value="daily">daily</option>
+              <option value="daily">Daily</option>
             </select>
           </div>
           <button onclick="addRecurringExpense()" class="w-full py-2.5 rounded-xl bg-orange-500 text-white font-black text-xs">Add a recurring expense</button>
@@ -1821,7 +1821,7 @@ function a7SwitchLang(){
       <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
         <div class="flex items-center gap-2 text-white font-black text-sm">
           <i class="fa-solid fa-cash-register text-emerald-500"></i>
-          <span>Matching cash drawer (actual safe)</span>
+          <span>Cash drawer reconciliation (actual cash)</span>
         </div>
         <button onclick="closeDrawerModal()" class="w-8 h-8 rounded-full bg-white/5 text-slate-400 hover:text-white flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
@@ -1837,11 +1837,11 @@ function a7SwitchLang(){
           <input type="number" id="drawerActual" step="0.01" placeholder="0.00" class="form-input" oninput="calculateDrawerDiff()">
         </div>
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-xs space-y-1">
-          <div class="text-slate-400">Difference (deficit/excess):</div>
+          <div class="text-slate-400">Difference (shortage / surplus):</div>
           <div id="drawerDiff" class="text-base font-black text-slate-200">0.00 EGP</div>
         </div>
       </div>
-      <button onclick="closeDrawerModal()" class="w-full mt-4 py-3 rounded-2xl bg-emerald-600 text-white font-black text-xs">Matched</button>
+      <button onclick="closeDrawerModal()" class="w-full mt-4 py-3 rounded-2xl bg-emerald-600 text-white font-black text-xs">Balanced</button>
     </div>
   </div>
 
@@ -1927,13 +1927,13 @@ function a7SwitchLang(){
           <h5 class="cc-h">Shop tools</h5>
           <div class="cc-list">
             <button type="button" class="owner-only cc-row" style="--c:#f59e0b" onclick="closeControlCenter(); openShiftSettlementModal();"><span class="cc-ic"><i class="fa-solid fa-calendar-check"></i></span><span class="cc-tx"><b>Daily closing</b><small>Summary of the shift and WhatsApp</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="owner-only cc-row" style="--c:#10b981" onclick="closeControlCenter(); openWalletTransferModal();"><span class="cc-ic"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="cc-tx"><b>Transfer between cabinets</b><small>Transferring liquidity and commissions</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="perm-machines cc-row business-only" style="--c:#eab308" onclick="closeControlCenter(); openChargeMachines();"><span class="cc-ic"><i class="fa-solid fa-bolt"></i></span><span class="cc-tx"><b>Charge machines</b><small>Place balances and modification history</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="owner-only cc-row business-only" style="--c:#06b6d4" onclick="closeControlCenter(); openTicketsModal();"><span class="cc-ic"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="cc-tx"><b>Maintenance devices</b><small>Receipts and customer receipts</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="owner-only cc-row business-only" style="--c:#14b8a6" onclick="closeControlCenter(); openDrawerModal();"><span class="cc-ic"><i class="fa-solid fa-cash-register"></i></span><span class="cc-tx"><b>Matching stairs</b><small>Detection of deficit and excess</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row" style="--c:#10b981" onclick="closeControlCenter(); openWalletTransferModal();"><span class="cc-ic"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="cc-tx"><b>Transfer between drawers</b><small>Move cash and commissions</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="perm-machines cc-row business-only" style="--c:#eab308" onclick="closeControlCenter(); openChargeMachines();"><span class="cc-ic"><i class="fa-solid fa-bolt"></i></span><span class="cc-tx"><b>Charge machines</b><small>Machine balances & adjustment history</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row business-only" style="--c:#06b6d4" onclick="closeControlCenter(); openTicketsModal();"><span class="cc-ic"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="cc-tx"><b>Repair tickets</b><small>Device receipts for clients</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row business-only" style="--c:#14b8a6" onclick="closeControlCenter(); openDrawerModal();"><span class="cc-ic"><i class="fa-solid fa-cash-register"></i></span><span class="cc-tx"><b>Drawer reconciliation</b><small>Spot shortages and surpluses</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
             <button type="button" class="owner-only cc-row business-only" style="--c:#f59e0b" onclick="closeControlCenter(); openProfitModal();"><span class="cc-ic"><i class="fa-solid fa-calculator"></i></span><span class="cc-tx"><b>Profits calculator</b><small>Calculating margin and profit</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
             <button type="button" class="owner-only cc-row" style="--c:#a855f7" onclick="closeControlCenter(); openRecurringModal();"><span class="cc-ic"><i class="fa-solid fa-repeat"></i></span><span class="cc-tx"><b>Fixed expenses</b><small>Rent, bills, subscriptions</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="perm-inventory cc-row business-only" style="--c:#f97316" onclick="closeControlCenter(); switchTab('inventory');"><span class="cc-ic"><i class="fa-solid fa-boxes-stacked"></i></span><span class="cc-tx"><b>Spare parts store</b><small>Items, prices and quantity</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="perm-inventory cc-row business-only" style="--c:#f97316" onclick="closeControlCenter(); switchTab('inventory');"><span class="cc-ic"><i class="fa-solid fa-boxes-stacked"></i></span><span class="cc-tx"><b>Spare parts inventory</b><small>Items, prices and quantity</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
           </div>
         </div>
 
@@ -1952,17 +1952,17 @@ function a7SwitchLang(){
         <div class="cc-group" data-cat="account" hidden>
           <h5 class="cc-h">Account and security</h5>
           <div class="cc-list">
-            <button type="button" class="owner-only cc-row" data-feature="budget" style="--c:#f97316" onclick="closeControlCenter(); openBudgetModal();"><span class="cc-ic"><i class="fa-solid fa-wallet"></i></span><span class="cc-tx"><b>Monthly budget</b><small>Expense ceiling and category budget</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" id="ccTeamRow" class="cc-row owner-only" style="--c:#8b5cf6" onclick="closeControlCenter(); openTeamModal();"><span class="cc-ic"><i class="fa-solid fa-people-group"></i></span><span class="cc-tx"><b>The work team</b><small>Add members and control their permissions</small></span><span class="cc-pro" id="ccTeamBadge" hidden><i class="fa-solid fa-crown"></i> PRO</span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="cc-row" style="--c:#a855f7" onclick="closeControlCenter(); openPinModal();"><span class="cc-ic"><i class="fa-solid fa-lock"></i></span><span class="cc-tx"><b>App lock (PIN)</b><small>Password protection</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row" data-feature="budget" style="--c:#f97316" onclick="closeControlCenter(); openBudgetModal();"><span class="cc-ic"><i class="fa-solid fa-wallet"></i></span><span class="cc-tx"><b>Monthly budget</b><small>Spending cap & category budgets</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" id="ccTeamRow" class="cc-row owner-only" style="--c:#8b5cf6" onclick="closeControlCenter(); openTeamModal();"><span class="cc-ic"><i class="fa-solid fa-people-group"></i></span><span class="cc-tx"><b>Team</b><small>Add members and control their permissions</small></span><span class="cc-pro" id="ccTeamBadge" hidden><i class="fa-solid fa-crown"></i> PRO</span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="cc-row" style="--c:#a855f7" onclick="closeControlCenter(); openPinModal();"><span class="cc-ic"><i class="fa-solid fa-lock"></i></span><span class="cc-tx"><b>App lock (PIN)</b><small>PIN protection</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
             <button type="button" class="cc-row" style="--c:#10b981" onclick="closeControlCenter(); manualCloudSyncNow();"><span class="cc-ic"><i class="fa-solid fa-cloud-arrow-up"></i></span><span class="cc-tx"><b>Sync now</b><small>Upload your data to the cloud instantly</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
             <button type="button" class="cc-row" style="--c:#f97316" onclick="closeControlCenter(); showMobileInstallModal();"><span class="cc-ic"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="cc-tx"><b>Install the application</b><small>On the home screen</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
             <button type="button" id="adminPanelControlBtn" class="cc-row" style="--c:#f43f5e" onclick="closeControlCenter(); openAdminPanel();"><span class="cc-ic"><i class="fa-solid fa-shield-halved"></i></span><span class="cc-tx"><b>Admin panel</b><small>Managing users and permissions</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
           </div>
           <h5 class="cc-h cc-h-danger">Sensitive area</h5>
           <div class="cc-list">
-            <button type="button" class="owner-only cc-row" style="--c:#94a3b8" onclick="closeControlCenter(); loadDemoData();"><span class="cc-ic"><i class="fa-solid fa-flask"></i></span><span class="cc-tx"><b>Experimental data</b><small>For experience only</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
-            <button type="button" class="owner-only cc-row cc-danger" style="--c:#f43f5e" onclick="closeControlCenter(); confirmClearData();"><span class="cc-ic"><i class="fa-solid fa-trash-can"></i></span><span class="cc-tx"><b>Filter all data</b><small>A final, irreversible wipe</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row" style="--c:#94a3b8" onclick="closeControlCenter(); loadDemoData();"><span class="cc-ic"><i class="fa-solid fa-flask"></i></span><span class="cc-tx"><b>Demo data</b><small>For trying out only</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
+            <button type="button" class="owner-only cc-row cc-danger" style="--c:#f43f5e" onclick="closeControlCenter(); confirmClearData();"><span class="cc-ic"><i class="fa-solid fa-trash-can"></i></span><span class="cc-tx"><b>Reset all data</b><small>Permanent wipe — cannot be undone</small></span><i class="fa-solid fa-chevron-left cc-go"></i></button>
           </div>
         </div>
         <div id="ccEmpty" class="cc-empty" hidden><i class="fa-solid fa-magnifying-glass"></i><b>No results</b><span>Try another word</span></div>
@@ -1989,19 +1989,14 @@ function a7SwitchLang(){
         </div>
 
         <div class="pf-stats">
-          <div class="pf-stat"><span class="pf-stat-l"><i class="fa-solid fa-receipt"></i> Transactions</span><b id="profileModalTxCount">0 operation</b></div>
-          <div class="pf-stat"><span class="pf-stat-l"><i class="fa-solid fa-layer-group"></i> the situation</span><b id="profileModalMode">Shop status 🏪  </b></div>
+          <div class="pf-stat"><span class="pf-stat-l"><i class="fa-solid fa-receipt"></i> Transactions</span><b id="profileModalTxCount">0 transactions</b></div>
+          <div class="pf-stat"><span class="pf-stat-l"><i class="fa-solid fa-layer-group"></i> Mode</span><b id="profileModalMode">Shop mode 🏪  </b></div>
           <div class="pf-stat"><span class="pf-stat-l"><i class="fa-regular fa-calendar-plus"></i> Member since</span><b id="profileModalCreated">-</b></div>
         </div>
-        <p class="pf-last"><i class="fa-solid fa-clock-rotate-left"></i> Last entry: <span id="profileModalLastLogin">-</span></p>
+        <p class="pf-last"><i class="fa-solid fa-clock-rotate-left"></i> Last sign-in: <span id="profileModalLastLogin">-</span></p>
       </aside>
 
       <section class="pf-main">
-        <div id="profileGuestBanner" class="pf-guest" hidden>
-          <div class="pf-guest-t"><i class="fa-solid fa-triangle-exclamation"></i> You are in visitor mode</div>
-          <p>Your data is on this device only. Link your Google account to sync and secure.</p>
-          <button type="button" onclick="closeUserProfileModal(); upgradeGuestToGoogle();"><i class="fa-brands fa-google"></i> Link to Google</button>
-        </div>
 
         <h4 class="pf-h">Quick settings</h4>
         <div class="pf-tiles">
@@ -2023,11 +2018,11 @@ function a7SwitchLang(){
           </button>
           <button type="button" class="pf-tile" style="--c:#f97316" onclick="closeUserProfileModal(); scheduleAppTour(250, true);">
             <span class="pf-tile-ic"><i class="fa-solid fa-route"></i></span>
-            <span class="pf-tile-tx"><b>Introductory tour</b><small>Re-explanation</small></span>
+            <span class="pf-tile-tx"><b>App tour</b><small>Replay</small></span>
           </button>
           <button type="button" id="profileImportTile" class="pf-tile" style="--c:#ec4899" hidden onclick="closeUserProfileModal(); openGuestImportModal();">
             <span class="pf-tile-ic"><i class="fa-solid fa-file-import"></i></span>
-            <span class="pf-tile-tx"><b>Visitor data</b><small>Transfer it to your account</small></span>
+            <span class="pf-tile-tx"><b>Guest data</b><small>Transfer it to your account</small></span>
           </button>
         </div>
 
@@ -2043,9 +2038,9 @@ function a7SwitchLang(){
     <div class="pf-card pf-dialog" onclick="event.stopPropagation()">
       <div class="pf-grab" aria-hidden="true"></div>
       <div class="gim-ic"><i class="fa-solid fa-file-import"></i></div>
-      <h3 id="gimTitle" class="gim-t">We found visitor status data on this device</h3>
+      <h3 id="gimTitle" class="gim-t">We found guest-mode data on this device</h3>
       <ul id="gimCounts" class="gim-list"></ul>
-      <p class="gim-p">Would you like to transfer it to your account? It will be merged with your account data, and the visitor mode version will remain as it is.</p>
+      <p class="gim-p">Would you like to move it to your account? It will be merged with your account data, and the guest-mode copy will stay as it is.</p>
       <button type="button" class="gim-btn gim-btn-p" onclick="importGuestData()"><i class="fa-solid fa-check"></i> Transfer data to my account</button>
       <button type="button" class="gim-btn" onclick="closeGuestImportModal(true)">No, keep it separate</button>
       <small class="gim-s">You can transfer it later from the profile.</small>
@@ -2066,9 +2061,9 @@ function a7SwitchLang(){
       </header>
 
       <div id="mcListView" class="mc-body">
-        <div class="mc-total"><small>Total place balances</small><b id="mcTotal" class="money-val">0</b><span id="mcCountLine"></span></div>
+        <div class="mc-total"><small>Total machine balances</small><b id="mcTotal" class="money-val">0</b><span id="mcCountLine"></span></div>
         <div class="mc-add">
-          <div class="mc-add-h"><i class="fa-solid fa-plus"></i> Adding a new machine</div>
+          <div class="mc-add-h"><i class="fa-solid fa-plus"></i> Add a new machine</div>
           <div class="mc-add-row">
             <input id="mcNewName" type="text" maxlength="60" placeholder="Name of the machine (example: Vodafone machine 1)" class="form-input" autocomplete="off">
             <input id="mcNewBal" type="number" inputmode="decimal" min="0" placeholder="Current balance" class="form-input">
@@ -2076,7 +2071,7 @@ function a7SwitchLang(){
           </div>
         </div>
         <div id="mcList" class="mc-list"></div>
-        <div id="mcEmpty" class="mc-empty"><i class="fa-solid fa-bolt"></i><b>There is still no possibility</b><span>Add a machine with the name and balance, and every adjustment to the balance will be recorded in its own register.</span></div>
+        <div id="mcEmpty" class="mc-empty"><i class="fa-solid fa-bolt"></i><b>No machines yet</b><span>Add a machine with the name and balance, and every adjustment to the balance will be recorded in its own log.</span></div>
       </div>
 
       <div id="mcDetailView" class="mc-body" hidden>
@@ -2093,17 +2088,17 @@ function a7SwitchLang(){
         <div class="mc-op">
           <div class="mc-seg" role="tablist">
             <button type="button" data-mode="add" class="on" onclick="mcSetMode('add')"><i class="fa-solid fa-circle-plus"></i> Add balance</button>
-            <button type="button" data-mode="sub" onclick="mcSetMode('sub')"><i class="fa-solid fa-circle-minus"></i> Discount</button>
+            <button type="button" data-mode="sub" onclick="mcSetMode('sub')"><i class="fa-solid fa-circle-minus"></i> Deduct</button>
             <button type="button" data-mode="set" onclick="mcSetMode('set')"><i class="fa-solid fa-pen-to-square"></i> Balance adjustment</button>
           </div>
           <label id="mcAmountLabel" class="field-label">Amount added</label>
           <input id="mcAmount" type="number" inputmode="decimal" min="0" placeholder="0" class="form-input">
           <label class="field-label mc-lbl2">Note (optional)</label>
           <input id="mcNote" type="text" maxlength="120" placeholder="Example: Shipped from a distributor" class="form-input">
-          <button type="button" class="mc-btn mc-btn-w" onclick="mcApplyOp()">Record the process</button>
+          <button type="button" class="mc-btn mc-btn-w" onclick="mcApplyOp()">Record transaction</button>
         </div>
 
-        <div class="mc-hist-h"><i class="fa-solid fa-clock-rotate-left"></i> Record modifications <small id="mcHistCount"></small></div>
+        <div class="mc-hist-h"><i class="fa-solid fa-clock-rotate-left"></i> Adjustment history <small id="mcHistCount"></small></div>
         <div id="mcHistory" class="mc-hist"></div>
 
         <button type="button" class="mc-del" onclick="mcDeleteCurrent()"><i class="fa-solid fa-trash-can"></i> Delete the machine</button>
@@ -2116,7 +2111,7 @@ function a7SwitchLang(){
     <div class="sus-card">
       <div class="sus-ic"><i class="fa-solid fa-user-lock"></i></div>
       <h2 id="susTitle">Your account has been suspended</h2>
-      <p id="susReason">Contact management for details.</p>
+      <p id="susReason">Contact the administrator for details.</p>
       <div class="sus-acts">
         <button type="button" onclick="location.reload()">Retry</button>
         <button type="button" class="out" onclick="hideSuspendedScreen(); auth.signOut();">Sign out</button>
@@ -2136,7 +2131,7 @@ function a7SwitchLang(){
         <li><i class="fa-solid fa-circle-check"></i> Best day and earnings trend</li>
       </ul>
       <p class="gim-p" id="proUpText">To upgrade to Pro, contact the application administration.</p>
-      <button type="button" id="proUpCta" class="gim-btn gim-btn-p" onclick="proUpsellAction()">Okay</button>
+      <button type="button" id="proUpCta" class="gim-btn gim-btn-p" onclick="proUpsellAction()">OK</button>
       <button type="button" class="gim-btn" onclick="closeProUpsell()">Close</button>
     </div>
   </div>
@@ -2152,7 +2147,7 @@ function a7SwitchLang(){
       <div class="mc-body">
         <div id="tmLocked" class="tm-locked" hidden>
           <div class="pc-lock-ic"><i class="fa-solid fa-lock"></i></div>
-          <b>Pro Subscriber Team</b>
+          <b>Team for Pro subscribers</b>
           <p>Add your employees to your account and assign each of them the permissions that appear: add, modify, delete, debts, inventory, and profits.</p>
           <button type="button" class="pc-cta" onclick="closeTeamModal(); openProUpsell();"><i class="fa-solid fa-crown"></i> Learn more about Pro</button>
         </div>
@@ -2163,7 +2158,7 @@ function a7SwitchLang(){
             <button type="button" class="mc-btn" onclick="openMemberEditor('add')"><i class="fa-solid fa-user-plus"></i> Add a member</button>
           </div>
           <div id="tmList" class="tm-list"></div>
-          <div id="tmEmpty" class="mc-empty"><i class="fa-solid fa-people-group"></i><b>There are still no members</b><span>Add a member with his email and specify his permissions. He will log into his account and operate on your data according to what you allow.</span></div>
+          <div id="tmEmpty" class="mc-empty"><i class="fa-solid fa-people-group"></i><b>No members yet</b><span>Add a member with his email and specify his permissions. He will log into his account and operate on your data according to what you allow.</span></div>
           <p class="tm-note"><i class="fa-solid fa-shield-halved"></i> Permissions are applied in the application and database rules. You can suspend or remove any member at any time.</p>
         </div>
       </div>
@@ -2183,7 +2178,7 @@ function a7SwitchLang(){
         <label class="field-label tm-lbl">Email</label>
         <input id="tmEmail" type="email" dir="ltr" class="form-input" placeholder="name@gmail.com" autocomplete="off">
         <p id="tmEdHint" class="tm-hint"></p>
-        <div class="tm-g">Ready role</div>
+        <div class="tm-g">Preset role</div>
         <div id="tmPresets" class="tm-presets"></div>
         <div id="tmPerms" class="tm-perms"></div>
         <button type="button" class="mc-btn mc-btn-w" onclick="saveMember()"><i class="fa-solid fa-check"></i> Save</button>
@@ -2196,7 +2191,7 @@ function a7SwitchLang(){
       <div class="pf-grab" aria-hidden="true"></div>
       <div class="gim-ic" style="color:#8b5cf6;background:rgba(139,92,246,.15)"><i class="fa-solid fa-people-group"></i></div>
       <h3 id="tiTitle" class="gim-t">Invitation to join a team</h3>
-      <p class="gim-p"><b id="tiOwner"></b> He invited you to work with him in a role <b id="tiPreset"></b>. You will be able to do:</p>
+      <p class="gim-p"><b id="tiOwner"></b> invited you to work with them in the role <b id="tiPreset"></b>. You will be able to do:</p>
       <ul id="tiPerms" class="pu-list"></ul>
       <button type="button" class="gim-btn gim-btn-p" onclick="acceptTeamInvite()"><i class="fa-solid fa-check"></i> Join the team</button>
       <button type="button" class="gim-btn" onclick="declineTeamInvite()">Not now</button>
@@ -2209,7 +2204,7 @@ function a7SwitchLang(){
       <h3 id="wsTitle" class="gim-t">Workspace</h3>
       <p class="gim-p" style="margin-bottom:10px">Choose the data you will work on:</p>
       <div id="wsList" class="ws-list"></div>
-      <button type="button" id="wsLeave" class="gim-btn ws-leave" hidden onclick="closeWorkspaceSwitcher(); leaveCurrentTeam();"><i class="fa-solid fa-right-from-bracket"></i> Leaving the current team</button>
+      <button type="button" id="wsLeave" class="gim-btn ws-leave" hidden onclick="closeWorkspaceSwitcher(); leaveCurrentTeam();"><i class="fa-solid fa-right-from-bracket"></i> Leave the current team</button>
       <button type="button" class="gim-btn" onclick="closeWorkspaceSwitcher()">Close</button>
     </div>
   </div>
@@ -2219,7 +2214,7 @@ function a7SwitchLang(){
     <div class="pf-card pf-dialog" onclick="event.stopPropagation()">
       <div class="pf-grab" aria-hidden="true"></div>
       <div class="gim-ic" style="color:#10b981;background:rgba(16,185,129,.15)"><i class="fa-brands fa-whatsapp"></i></div>
-      <h3 id="cpTitle" class="gim-t">Customer WhatsApp number</h3>
+      <h3 id="cpTitle" class="gim-t">Client WhatsApp number</h3>
       <p id="cpSub" class="gim-p" style="margin-bottom:10px"></p>
       <input id="cpInput" type="tel" inputmode="tel" dir="ltr" class="form-input cp-input" placeholder="01012345678" autocomplete="off" maxlength="20">
       <p id="cpError" class="lk-err" role="alert" hidden></p>
@@ -2233,7 +2228,7 @@ function a7SwitchLang(){
   <div id="modeOnboardingModal" class="fixed inset-0 z-[450] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
     <div class="adaptive-modal-card relative w-full max-w-md rounded-3xl bg-[#11131a] border border-orange-500/40 p-6 text-center text-white shadow-2xl modal-enter">
       <img src="logo.png" class="w-16 h-16 rounded-2xl mx-auto mb-3 border border-orange-500/30 object-contain" alt="a7sbly">
-      <h2 class="text-xl font-black">How will you use My Account?</h2>
+      <h2 class="text-xl font-black">How will you use a7sbly?</h2>
       <p class="text-xs text-slate-400 mt-1 mb-5">Choose the appropriate mode to customize the interface (you can switch at any time from the top)</p>
 
       <div class="space-y-3 mb-4">
@@ -2242,8 +2237,8 @@ function a7SwitchLang(){
             <i class="fa-solid fa-store"></i>
           </div>
           <div>
-            <div class="text-sm font-black text-white">Trade mode and shops</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Manage customer, parts store, debt, and cash drawer matching.</div>
+            <div class="text-sm font-black text-white">Shop mode</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Manage clients, spare-parts inventory, debts, and cash drawer reconciliation.</div>
           </div>
         </div>
 
@@ -2252,7 +2247,7 @@ function a7SwitchLang(){
             <i class="fa-solid fa-user"></i>
           </div>
           <div>
-            <div class="text-sm font-black text-white">Personal situation</div>
+            <div class="text-sm font-black text-white">Personal mode</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Track salary, daily expenses, monthly budget, and obligations.</div>
           </div>
         </div>
@@ -2264,6 +2259,6 @@ function a7SwitchLang(){
     </div>
   </div>
 
-  <script src="app-en.js?v=20.11.1"></script>
+  <script src="app-en.js?v=20.11.2"></script>
 </body>
 </html>

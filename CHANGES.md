@@ -1,3 +1,9 @@
+## تنضيف + الترجمة الإنجليزية (v20.11.1)
+- حذف بقايا كود الزائر (`loginAsGuest` و`upgradeGuestToGoogle` وبانر الملف الشخصي)، مع الإبقاء على نقل بيانات الزائر القديمة لحساب Google.
+- نقل الملفات القديمة غير المستخدمة (`app.js`, `core.js`, `data-sync.js`, `extras.js`, `auto-lock.js`, `debt-reminders.js`, `styles.css`, `tailwind.css`, `manifest.json`) إلى `legacy/`.
+- إصلاح ~380 نص إنجليزي مترجم غلط في الواجهة والرسائل (مثل «New religion» بدل «New debt»، «Sunnah» بدل «Year»، «Matching stairs» بدل «Drawer reconciliation») وكلمات ملزقة بالمتغيرات.
+- تحديث README وbuild.sh وإضافة `.gitignore` (يمنع رفع `*.jks`).
+
 # v20.11 — تسجيل الدخول + الجولة التعريفية
 
 ## تسجيل الدخول

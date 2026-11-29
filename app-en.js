@@ -149,7 +149,7 @@ let deferredInstallPrompt = null;
 const ROLES_META = {
   free:     { name: 'Free',  icon: 'fa-user',           badgeClasses: 'bg-slate-500/10 border-slate-500/30 text-slate-400' },
   personal: { name: 'Personal',   icon: 'fa-user-circle',    badgeClasses: 'bg-purple-500/10 border-purple-500/30 text-purple-400' },
-  work:     { name: 'Job',    icon: 'fa-briefcase',      badgeClasses: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-400' },
+  work:     { name: 'Work',    icon: 'fa-briefcase',      badgeClasses: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-400' },
   pro:      { name: 'Pro',    icon: 'fa-crown',          badgeClasses: 'bg-orange-500/10 border-orange-500/30 text-orange-400' },
   admin:    { name: 'Manager',   icon: 'fa-shield-halved',  badgeClasses: 'bg-rose-500/10 border-rose-500/30 text-rose-400' }
 };
@@ -231,7 +231,7 @@ function sanitizeString(str, maxLength = 500) {
 }
 function isDebt(type) { return String(type || '').startsWith('debt_'); }
 function typeName(type) {
-  return ({ income:'Income', expense:'Expense', charity:'Charity', debt_receivable:'Dean Leah', debt_payable:'High religion' })[type] || type;
+  return ({ income:'Income', expense:'Expense', charity:'Charity', debt_receivable:'Owed to me', debt_payable:'I owe' })[type] || type;
 }
 function getActiveTransactions() { return transactions.filter(t => !t._deleted); }
 function isSuperAdminEmail(email) {
@@ -612,7 +612,7 @@ function renderPublicPortal(clientName, sourceTransactions) {
   const tbody = document.getElementById('portalTransactionsTbody');
   const empty = document.getElementById('portalEmptyState');
   tbody.innerHTML = '';
-  document.getElementById('portalTxCount').textContent = `${txs.length}Recorded transaction`;
+  document.getElementById('portalTxCount').textContent = `${txs.length} transactions recorded`;
 
   if (!txs.length) empty.classList.remove('hidden');
   else {
@@ -954,9 +954,9 @@ async function changeUserRole(uid, newRole) {
       roleUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       roleUpdatedBy: currentUser.uid
     });
-    showToast(`Validity has been updated to:${ROLES_META[newRole].name}`, 'success');
+    showToast(`Role updated to: ${ROLES_META[newRole].name}`, 'success');
   } catch (error) {
-    showToast('Validity update failed', 'error');
+    showToast('Failed to update the role', 'error');
     renderUsersList();
   }
 }
@@ -1145,52 +1145,12 @@ async function saveRolePermissions() {
    ========================================================= */
 function switchLoginMethod(method) {
   currentLoginMethod = method;
-  ['google', 'guest'].forEach(m => {
+  ['google'].forEach(m => {
     const tab = document.getElementById('loginTab' + m.charAt(0).toUpperCase() + m.slice(1));
     const panel = document.getElementById('loginPanel' + m.charAt(0).toUpperCase() + m.slice(1));
     if (tab) tab.classList.toggle('active', m === method);
     if (panel) panel.classList.toggle('hidden', m !== method);
   });
-}
-
-function loginAsGuest() {
-  currentUser = {
-    uid: 'guest-local-user', // Install theUID For the visitor so that he does not accidentally delete everythingRefresh
-    displayName: 'Guest',
-    email: 'guest@a7sbly.local',
-    isAnonymous: true,
-    providerData: [{ providerId: 'guest' }]
-  };
-  
-  // We must call this to delete the data of the account that was previously accessed, if it was in it
-  handleUserSwitch(currentUser.uid); 
-  
-  if (!window._guestSilent) showToast('Welcome to visitor mode 👋', 'success');
-  hideLoginWall();
-  const userProfile = document.getElementById('userProfile');
-  if (userProfile) {
-    userProfile.classList.remove('hidden');
-    userProfile.classList.add('flex');
-  }
-  const footerSync = document.getElementById('footerSyncStatus');
-  setSyncStatusUI('guest');
-  userRole = 'free';
-  isSuperAdmin = false;
-  loadLocalData();
-  loadInventory();
-  loadRecurring();
-  loadAuditLog();
-  loadCatBudgets();
-  loadChargeMachines();
-  loadClientPhones();
-  refreshAll();
-  syncModeForCurrentUser();
-  navigateSegmented('home');
-  applyRoleUI();
-  updatePinUI();
-  scheduleAppTour(800);
-  scheduleBackupCheck();
-  scheduleLibPrefetch();
 }
 
 function setEmailMode(mode) {
@@ -1239,7 +1199,7 @@ async function submitEmailAuth() {
     if (emailMode === 'signup') {
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       if (cred.user && displayName) { try { await cred.user.updateProfile({ displayName }); } catch(e) {} }
-      showToast(`Welcome, my friend ${displayName || 'friend'} 🎉`, 'success');
+      showToast(`Welcome, ${displayName || 'friend'} 🎉`, 'success');
     } else {
       await auth.signInWithEmailAndPassword(email, password);
       showToast(`Welcome back 👋`, 'success');
@@ -1258,7 +1218,7 @@ async function sendPasswordReset() {
     showToast('The password recovery link has been sent to your email successfully 📧 (Check for Spam)', 'success');
   } catch (error) { 
     showEmailError('❌ Error:' + (error.message || error.code));
-    showToast('Transmission failure: ' + error.code, 'error');
+    showToast('Failed to send: ' + error.code, 'error');
   }
 }
 
@@ -1303,7 +1263,7 @@ async function verifyPhoneOTP() {
   btn.disabled = true;
   try {
     const result = await confirmationResult.confirm(code);
-    showToast(`Welcome, my friend ${result.user.phoneNumber} 👋`, 'success');
+    showToast(`Welcome, ${result.user.phoneNumber} 👋`, 'success');
   } catch (error) { showPhoneError('❌ Invalid or expired code'); }
   finally { btn.disabled = false; }
 }
@@ -1320,19 +1280,19 @@ function changePhoneNumber() {
 const CATEGORIES = {
   expense: ['Work and maintenance tools','Activation, servers and credit','Food and drinks','Transportation and gasoline','Invoices and obligations','Personal and family','Purchases','Other'],
   income: ['Software services and maintenance','Recharging balance and activating tools','Remote work online','Accessory and hardware sales','Commission/broker','Other profits'],
-  charity: ['An ongoing charity for the sake of God','Helping someone in need and relieving distress','Feed food','Righteousness, religion, and family','Zakat on money','Other'],
+  charity: ['Ongoing charity (Sadaqah Jariyah)','Helping someone in need','Feeding the hungry','Honoring parents and family','Zakat','Other'],
   debt_receivable: ['Maintenance shop account','A personal advance to a friend','The rest of the service is for a client','Forward sales','Other'],
   debt_payable: ['A debt to a server supplier/distributor','An advance owed to another','Deferred invoice','Forward purchase','Other']
 };
 
 const DEMO_ITEMS = [
   { id:'demo-1', type:'income', amount:1200, category:'Software services and maintenance', client:'Ahmed', paymentMethod:'Cash', notes:'Repair bootloader and flash 3 devices', reference:'INV-1001', date:offsetDate(-1), time:'02:30 PM' },
-  { id:'demo-2', type:'charity', amount:150, category:'Helping someone in need and relieving distress', client:'', paymentMethod:'Cash', notes:'A charity of gratitude', reference:'', date:offsetDate(-1), time:'03:15 PM' },
-  { id:'demo-3', type:'expense', amount:380, category:'Activation, servers and credit', client:'Mohamed server distributor', paymentMethod:'InstaPay', notes:'Activate the dongle package', reference:'EXP-3001', date:offsetDate(-2), time:'05:40 PM' },
-  { id:'demo-4', type:'income', amount:950, category:'Remote work online', client:'Mansoura store', paymentMethod:'InstaPay', notes:'Remote service', reference:'INV-1002', date:offsetDate(-2), time:'08:10 PM' },
+  { id:'demo-2', type:'charity', amount:150, category:'Helping someone in need', client:'', paymentMethod:'Cash', notes:'Thank-you donation', reference:'', date:offsetDate(-1), time:'03:15 PM' },
+  { id:'demo-3', type:'expense', amount:380, category:'Activation, servers and credit', client:'Mohamed server distributor', paymentMethod:'InstaPay', notes:'Dongle package activation', reference:'EXP-3001', date:offsetDate(-2), time:'05:40 PM' },
+  { id:'demo-4', type:'income', amount:950, category:'Online remote work', client:'Mansoura store', paymentMethod:'InstaPay', notes:'Remote service', reference:'INV-1002', date:offsetDate(-2), time:'08:10 PM' },
   { id:'demo-5', type:'expense', amount:90, category:'Food and drinks', client:'', paymentMethod:'Vodafone Cash/Wallet', notes:'Lunch', reference:'', date:offsetDate(-3), time:'01:00 PM' },
-  { id:'demo-6', type:'debt_receivable', amount:650, paidAmount:200, category:'Maintenance shop account', client:'Ahmed', paymentMethod:'Pending', notes:'The rest of the flash account is 4 devices', reference:'', status:'pending', date:offsetDate(-4), time:'11:20 AM' },
-  { id:'demo-7', type:'debt_payable', amount:400, paidAmount:0, category:'A debt to a server supplier/distributor', client:'Mohamed server distributor', paymentMethod:'Pending', notes:'Credit Server', reference:'', status:'pending', date:offsetDate(-5), time:'04:15 PM' }
+  { id:'demo-6', type:'debt_receivable', amount:650, paidAmount:200, category:'Maintenance shop account', client:'Ahmed', paymentMethod:'Pending', notes:'Remaining balance for flashing 4 phones', reference:'', status:'pending', date:offsetDate(-4), time:'11:20 AM' },
+  { id:'demo-7', type:'debt_payable', amount:400, paidAmount:0, category:'A debt to a server supplier/distributor', client:'Mohamed server distributor', paymentMethod:'Pending', notes:'Server credit', reference:'', status:'pending', date:offsetDate(-5), time:'04:15 PM' }
 ];
 
 /* =========================================================
@@ -1900,14 +1860,10 @@ function logout() {
     return;
   }
   if (!currentUser) return;
-  if (isRealCloudUser()) {
-    openConfirm('Sign out?', 'The session will be terminated. Your data is securely stored in the cloud.', () => auth.signOut());
-  } else {
-    openConfirm('Exit visitor mode?', 'Visitor data is stored on this device only and completely separate from any account, and you will find it when you log in as a second visitor.', () => { localStorage.removeItem(GUEST_SESSION_KEY); applySignedOutState(); });
-  }
+  openConfirm('Sign out?', 'The session will be terminated. Your data is securely stored in the cloud.', () => auth.signOut());
 }
 function logoutFromLock() {
-  if (isRealCloudUser()) auth.signOut(); else { localStorage.removeItem(GUEST_SESSION_KEY); applySignedOutState(); }
+  if (isRealCloudUser()) auth.signOut(); else applySignedOutState();
 }
 
 /* =========================================================
@@ -1973,10 +1929,6 @@ function isRealCloudUser() {
 
 function setSyncStatusUI(state, detail = '') {
   const footerSync = document.getElementById('footerSyncStatus');
-  const guestBanner = document.getElementById('guestSyncWarningBanner');
-  if (guestBanner) {
-    guestBanner.classList.toggle('hidden', state !== 'guest');
-  }
   if (!footerSync) return;
   if (state === 'syncing') {
     footerSync.className = 'text-amber-400 flex items-center gap-1.5 font-black';
@@ -1986,10 +1938,10 @@ function setSyncStatusUI(state, detail = '') {
     footerSync.innerHTML = `<i class="fa-solid fa-cloud"></i> <span>Cloud synchronized${detail ? '(' + escapeHTML(detail) + ')' : '✓'}</span>`;
   } else if (state === 'guest') {
     footerSync.className = 'text-orange-400 flex items-center gap-1.5 font-black';
-    footerSync.innerHTML = `<i class="fa-solid fa-user-secret"></i> <span>Visitor mode (local only)  </span>`;
+    footerSync.innerHTML = `<i class="fa-solid fa-cloud-slash"></i> <span>Not signed in — local only</span>`;
   } else if (state === 'error') {
     footerSync.className = 'text-rose-400 flex items-center gap-1.5 font-black';
-    footerSync.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Sync error:   ${escapeHTML(detail)}</span>`;
+    footerSync.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Sync error: ${escapeHTML(detail)}</span>`;
   }
 }
 
@@ -2210,32 +2162,12 @@ async function loadCloudData(uid) {
 async function manualCloudSyncNow() {
   if (!currentUser) { showToast('Log in first', 'error'); return; }
   if (!isRealCloudUser()) {
-    showToast('You are in local visitor mode! Sign up with a Google Account to sync your data between devices.', 'error');
+    showToast('You’re not signed in. Sign in with Google to sync your data between devices.', 'error');
     return;
   }
   showToast('Syncing data to the cloud now...', 'info');
   await loadCloudData(wsUid());
   showToast('Complete synchronization between devices has been completed successfully ✓', 'success');
-}
-
-async function upgradeGuestToGoogle() {
-  const localTxBackup = [...transactions];
-  const localInvBackup = [...inventoryItems];
-  const localRecBackup = [...recurringExpenses];
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  try {
-    const result = await auth.signInWithPopup(provider);
-    if (result && result.user) {
-      transactions = mergeTransactions(transactions, localTxBackup);
-      if (localInvBackup.length && !inventoryItems.length) inventoryItems = localInvBackup;
-      if (localRecBackup.length && !recurringExpenses.length) recurringExpenses = localRecBackup;
-      saveLocalData();
-      showToast('Your account has been linked and your data has been successfully transferred to the cloud 🎉', 'success');
-    }
-  } catch (err) {
-    showToast('Unable to link account: ' + (err.message || err.code), 'error');
-  }
 }
 
 /* =========================================================
@@ -2323,7 +2255,7 @@ function setPeriod(period) {
 function applyCustomDates() {
   customStartDateVal = document.getElementById('customStartDate').value;
   customEndDateVal = document.getElementById('customEndDate').value;
-  document.getElementById('periodLabel').textContent = `Who   ${customStartDateVal}To   ${customEndDateVal}`;
+  document.getElementById('periodLabel').textContent = `From ${customStartDateVal} to ${customEndDateVal}`;
   refreshAll();
 }
 
@@ -2502,9 +2434,9 @@ function renderTransactions() {
       <td class="py-3 px-4">${amount}</td>
       <td class="py-3 px-4 text-center">
         <div class="flex items-center justify-center gap-1">
-          <button onclick="shareViaWhatsApp('${jsAttr(item.id)}')" title="sharing" class="p-2 rounded-xl text-emerald-500 hover:bg-emerald-500/10 transition"><i class="fa-brands fa-whatsapp text-sm"></i></button>
-          <button onclick="editTransaction('${jsAttr(item.id)}')" title="amendment" class="p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-500/10 transition"><i class="fa-solid fa-pen text-xs"></i></button>
-          <button onclick="requestDelete('${jsAttr(item.id)}')" title="delete" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+          <button onclick="shareViaWhatsApp('${jsAttr(item.id)}')" title="Share" class="p-2 rounded-xl text-emerald-500 hover:bg-emerald-500/10 transition"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+          <button onclick="editTransaction('${jsAttr(item.id)}')" title="Edit" class="p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-500/10 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+          <button onclick="requestDelete('${jsAttr(item.id)}')" title="Delete" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
         </div>
       </td>
     `;
@@ -2566,7 +2498,7 @@ function renderDebts() {
         </div>
         <div class="text-left shrink-0">
           <div class="money-val text-base font-black ${isReceivable ? 'text-emerald-500' : 'text-rose-500'}">${money(remainingAmt)} EGP</div>
-          ${paidAmt > 0 && !paid ? `<div class="text-[9px] text-slate-400">Paid ${money(paidAmt)} from${money(totalAmount)}</div>` : ''}
+          ${paidAmt > 0 && !paid ? `<div class="text-[9px] text-slate-400">Paid ${money(paidAmt)} of ${money(totalAmount)}</div>` : ''}
         </div>
       </div>
       ${!paid && paidAmt > 0 ? `
@@ -2590,7 +2522,7 @@ function renderDebts() {
             <i class="fa-solid fa-receipt"></i> <span>Claim card</span>
           </button>
           ${!paid ? `<button onclick="openDebtPaymentModal('${jsAttr(d.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[10px] font-black transition"><i class="fa-solid fa-hand-holding-dollar"></i> Partial payment</button>` : ''}
-          <button onclick="toggleDebtStatus('${jsAttr(d.id)}')" class="px-2.5 py-1.5 rounded-xl ${paid ? 'bg-slate-200 dark:bg-dark-750 text-slate-700 dark:text-slate-300' : 'bg-orange-500 text-white'} text-[10px] font-black">${paid ? 're kPending' : 'Payment made✓'}</button>
+          <button onclick="toggleDebtStatus('${jsAttr(d.id)}')" class="px-2.5 py-1.5 rounded-xl ${paid ? 'bg-slate-200 dark:bg-dark-750 text-slate-700 dark:text-slate-300' : 'bg-orange-500 text-white'} text-[10px] font-black">${paid ? 'Mark as pending' : 'Mark as paid ✓'}</button>
           <button onclick="editTransaction('${jsAttr(d.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-orange-500"><i class="fa-solid fa-pen text-xs"></i></button>
           <button onclick="requestDelete('${jsAttr(d.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button>
         </div>
@@ -2631,7 +2563,7 @@ function submitPartialDebtPayment() {
   const newPaid = currentPaid + amt;
   debt.paidAmount = newPaid;
   if (newPaid >= total) { debt.status = 'paid'; showToast('The entire debt has been repaid 🎉', 'success'); }
-  else showToast(`A payment has been recorded${money(amt)}EGP ✓`, 'success');
+  else showToast(`Payment of ${money(amt)} EGP recorded ✓`, 'success');
   debt._updatedAt = Date.now();
   saveData();
   refreshAll();
@@ -2873,12 +2805,12 @@ function openModal(type = 'expense', id = null) {
     document.getElementById('formNotes').value = item.notes || '';
     if (dueDateInput) dueDateInput.value = item.dueDate || '';
     if (item.receipt) { currentReceiptData = item.receipt; setReceiptUI(item.receipt); }
-    document.getElementById('submitText').textContent = 'Save the modification';
+    document.getElementById('submitText').textContent = 'Save changes';
   } else {
     const radio = document.querySelector(`input[name="txType"][value="${type}"]`);
     if (radio) radio.checked = true;
     onTypeChange();
-    document.getElementById('submitText').textContent = 'Save the process';
+    document.getElementById('submitText').textContent = 'Save transaction';
   }
   modal.classList.remove('hidden'); modal.classList.add('flex');
   setTimeout(() => document.getElementById('formAmount').focus(), 100);
@@ -2935,7 +2867,7 @@ function handleFormSubmit(event) {
   if (!amount || amount <= 0 || amount > 1e9) { showToast('Please enter a valid amount', 'error'); return; }
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Please choose a valid date', 'error'); return; }
   if (isDebt(type) && !notes && !client) { showToast('Write the customer’s name or statement to save the debt', 'error'); return; }
-  if (!wasEditing && !canAddMoreTransactions()) { showToast(`reached the maximum (${getMaxTransactions()}practical)`, 'error'); return; }
+  if (!wasEditing && !canAddMoreTransactions()) { showToast(`You've reached the maximum (${getMaxTransactions()} transactions)`, 'error'); return; }
 
   if (wasEditing) {
     const index = transactions.findIndex(t => t.id === editingId);
@@ -2950,7 +2882,7 @@ function handleFormSubmit(event) {
       status: isDebt(type) ? (old.status || 'pending') : null,
       _updatedAt: Date.now()
     });
-    showToast('The operation was modified successfully', 'success');
+    showToast('Transaction updated successfully', 'success');
   } else {
     transactions.unshift(normalizeTransaction({
       id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
@@ -2965,7 +2897,7 @@ function handleFormSubmit(event) {
     if (type === 'charity') {
       if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: .6 } });
       showToast('May God accept it from you and grant you blessings', 'success');
-    } else showToast('The operation was registered successfully', 'success');
+    } else showToast('Transaction saved successfully', 'success');
   }
   saveData();
   refreshAll();
@@ -2986,7 +2918,7 @@ function requestDelete(id) {
   if (!requireAuth()) return;
   const item = transactions.find(t => t.id === id);
   if (!item) return;
-  openConfirm('Delete process?', `Will be deleted:<strong>${escapeHTML(item.notes || item.category)}</strong>In an amount   <strong>${money(item.amount)}EGP</strong>.`, () => deleteTransaction(id));
+  openConfirm('Delete transaction?', `This will delete <strong>${escapeHTML(item.notes || item.category)}</strong> for <strong>${money(item.amount)} EGP</strong>.`, () => deleteTransaction(id));
 }
 
 function deleteTransaction(id) {
@@ -2998,7 +2930,7 @@ function deleteTransaction(id) {
   lastDeletedId = id;
   saveData();
   refreshAll();
-  showToast('The operation was deleted — click Undo to restore it', 'info', true);
+  showToast('Transaction deleted — tap Undo to restore it', 'info', true);
 }
 
 function undoDelete() {
@@ -3008,7 +2940,7 @@ function undoDelete() {
   lastDeletedId = null;
   saveData();
   refreshAll();
-  showToast('The operation was restored successfully', 'success');
+  showToast('Transaction restored', 'success');
 }
 
 /* =========================================================
@@ -3100,7 +3032,7 @@ function updateBudget() {
   document.getElementById('budgetPercent').textContent = percent.toFixed(1) + '%';
   document.getElementById('budgetBar').style.width = percent + '%';
   document.getElementById('budgetRemaining').textContent = remaining >= 0
-    ? `remaining ${money(remaining)}EGP` : `transcended by ${money(Math.abs(remaining))}EGP`;
+    ? `${money(remaining)} EGP remaining` : `${money(Math.abs(remaining))} EGP over budget`;
   document.getElementById('budgetRemaining').className = 'text-[10px] font-bold ' + (remaining >= 0 ? 'text-emerald-500' : 'text-rose-500');
 }
 
@@ -3142,7 +3074,7 @@ function downloadBackup() {
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
   lsSet(BACKUP_TS_KEY, String(Date.now()));
-  showToast(`Backup downloaded (${transactions.length}practical)`, 'success');
+  showToast(`Backup downloaded (${transactions.length} transactions)`, 'success');
 }
 
 function restoreBackup(event) {
@@ -3156,7 +3088,7 @@ function restoreBackup(event) {
       let restored = Array.isArray(backup) ? backup : backup.transactions;
       restored = restored.filter(validateTransaction);
       if (!restored.length) throw new Error('No valid transactions');
-      openConfirm('Restore version?', `The transactiones will be replaced by<strong>${restored.length}</strong>practical.`, () => {
+      openConfirm('Restore backup?', `Your transactions will be replaced with <strong>${restored.length}</strong> transactions from the backup.`, () => {
         const now = Date.now();
         transactions = restored.map((item, i) => normalizeTransaction({ ...item, _updatedAt: now + i }));
         if (backup.budget !== undefined) lsSet(BUDGET_KEY, Number(backup.budget) || 0);
@@ -3170,7 +3102,7 @@ function restoreBackup(event) {
         closeBackupModal();
         showToast('The backup has been restored successfully', 'success');
       });
-    } catch (error) { showToast('The backup file is invalid Excellent! ', 'error'); }
+    } catch (error) { showToast('The backup file is invalid ', 'error'); }
     event.target.value = '';
   };
   reader.readAsText(file);
@@ -3193,7 +3125,7 @@ function exportToCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Calculate with me${todayString()}.csv`;
+  a.download = `a7sbly-${todayString()}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
   showToast('Excel CSV file exported successfully', 'success');
@@ -3326,7 +3258,7 @@ function downloadReportPDF() {
 
   const opt = {
     margin: [8, 8, 8, 8],
-    filename: `financial_report${todayString()}.pdf`,
+    filename: `financial_report_${todayString()}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: {
       scale: 2,
@@ -3485,7 +3417,7 @@ function showToast(message, type = 'success', allowUndo = false) {
       <div class="native-toast-swipe-hint"></div>
     </div>
     ${allowUndo
-      ? '<button onclick="undoDelete(); dismissToast(\'up\');" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-black shrink-0 shadow">to retreat</button>'
+      ? '<button onclick="undoDelete(); dismissToast(\'up\');" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-black shrink-0 shadow">Undo</button>'
       : '<button onclick="dismissToast(\'up\')" aria-label="Close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs opacity-70 shrink-0"><i class="fa-solid fa-xmark"></i></button>'
     }
     <div id="toastProgressBar" class="native-toast-progress"></div>
@@ -3758,11 +3690,11 @@ function getDueDateBadge(debt) {
   const today = todayString();
   const diffDays = Math.round((new Date(debt.dueDate) - new Date(today)) / (1000 * 60 * 60 * 24));
   if (diffDays < 0) {
-    return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500/15 text-rose-500 border border-rose-500/30 mr-1"><i class="fa-solid fa-triangle-exclamation"></i>Late   ${Math.abs(diffDays)}day  </span>`;
+    return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500/15 text-rose-500 border border-rose-500/30 mr-1"><i class="fa-solid fa-triangle-exclamation"></i>Overdue by ${Math.abs(diffDays)}d</span>`;
   } else if (diffDays === 0) {
     return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-500 border border-amber-500/30 mr-1"><i class="fa-solid fa-bell"></i>Due today!  </span>`;
   } else if (diffDays <= 3) {
-    return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-orange-500/15 text-orange-400 border border-orange-500/30 mr-1"><i class="fa-regular fa-clock"></i>Worth through   ${diffDays}days  </span>`;
+    return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-orange-500/15 text-orange-400 border border-orange-500/30 mr-1"><i class="fa-regular fa-clock"></i>Due in ${diffDays}d</span>`;
   }
   return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold text-slate-400 mr-1"><i class="fa-regular fa-calendar"></i>Entitlement: ${debt.dueDate}</span>`;
 }
@@ -3888,16 +3820,16 @@ function updateQuickInsights() {
     const diff = curExpenses - prevExpenses;
     const pct = Math.abs(Math.round((diff / prevExpenses) * 100));
     if (diff > 0) {
-      insightText.innerHTML = `Your expenses this month are higher by   <strong class="text-rose-400">${pct}%</strong>About last month ${topCat ? `• Most spent: <strong class="text-orange-400">${escapeHTML(topCat)}</strong>` : ''}`;
+      insightText.innerHTML = `Your expenses this month are <strong class="text-rose-400">${pct}%</strong> higher than last month ${topCat ? `• Most spent: <strong class="text-orange-400">${escapeHTML(topCat)}</strong>` : ''}`;
       insightBadge.className = 'w-full sm:w-auto text-center shrink-0 px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-black';
-      insightBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i>more${pct}%`;
+      insightBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i>Up ${pct}%`;
     } else {
-      insightText.innerHTML = `I saved   <strong class="text-emerald-400">${pct}%</strong>Compared to the previous month ${topCat ? `• Highest: <strong class="text-orange-400">${escapeHTML(topCat)}</strong>` : ''}`;
+      insightText.innerHTML = `Great! You saved <strong class="text-emerald-400">${pct}%</strong> compared to the previous month ${topCat ? `• Highest: <strong class="text-orange-400">${escapeHTML(topCat)}</strong>` : ''}`;
       insightBadge.className = 'w-full sm:w-auto text-center shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-black';
-      insightBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-down"></i>save${pct}%`;
+      insightBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-down"></i>Saving ${pct}%`;
     }
   } else {
-    insightText.innerHTML = `Total expenses for the month so far: <strong class="text-orange-400">${money(curExpenses)}EGP</strong> ${topCat ? `(Highest: ${escapeHTML(topCat)})` : ''}`;
+    insightText.innerHTML = `Total expenses for the month so far: <strong class="text-orange-400">${money(curExpenses)} EGP</strong> ${topCat ? `(Highest: ${escapeHTML(topCat)})` : ''}`;
     insightBadge.className = 'w-full sm:w-auto text-center shrink-0 px-3 py-1.5 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 text-xs font-black';
     insightBadge.innerHTML = `<i class="fa-solid fa-calculator"></i> ${money(curExpenses)}EGP`;
   }
@@ -4139,7 +4071,7 @@ Please kindly make payment forClose Transaction. We are very thankful for Hassan
             title: 'Financial claim card a7sbly',
             text: text
           });
-          showToast('The sharing window has opened successfully ✓', 'success');
+          showToast('Share sheet opened ✓', 'success');
           return;
         }
       }
@@ -4300,7 +4232,7 @@ async function approveClientRequest(reqId) {
   if (!currentUser) return;
   const req = pendingRequestsCache.find(r => r.id === reqId);
   if (!req) return;
-  openConfirm('Accept customer order?', `A transaction will be authorized for   <strong>${escapeHTML(req.client)}</strong>In an amount   <strong>${money(req.amount)}EGP</strong>And add them officially to your accounts.`, async () => {
+  openConfirm('Accept customer order?', `A transaction for <strong>${escapeHTML(req.client)}</strong> of <strong>${money(req.amount)} EGP</strong> will be approved and officially added to your accounts.`, async () => {
     try {
       await approveRequestCore(req);
       showToast('The request was accepted and added to the transaction successfully 🎉', 'success');
@@ -4407,7 +4339,7 @@ async function approveGlobalClientRequest(reqId) {
   const req = pendingRequestsCache.find(r => r.id === reqId);
   if (!req) return;
   closeClientRequestsModal();
-  openConfirm('Accept customer order?', `A transaction will be authorized for   <strong>${escapeHTML(req.client)}</strong>In an amount   <strong>${money(req.amount)}EGP</strong>And add them officially to your accounts.`, async () => {
+  openConfirm('Accept customer order?', `A transaction for <strong>${escapeHTML(req.client)}</strong> of <strong>${money(req.amount)} EGP</strong> will be approved and officially added to your accounts.`, async () => {
     try {
       await approveRequestCore(req);
       showToast('The request was accepted and added to the transaction successfully 🎉', 'success');
@@ -4491,7 +4423,7 @@ function openInventoryModal(id = null) {
       document.getElementById('invEditId').value = item.id;
     }
   } else {
-    document.getElementById('invModalTitle').textContent = 'Add an item to the warehouse';
+    document.getElementById('invModalTitle').textContent = 'Add a stock item';
   }
   if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
 }
@@ -4529,7 +4461,7 @@ function handleInventorySubmit(e) {
   saveInventory();
   renderInventory();
   closeInventoryModal();
-  logAudit('Modify store', `Add/edit a category:   ${name}(Quantity: ${qty})`);
+  logAudit('Modify store', `Added/edited item: ${name} (qty: ${qty})`);
 }
 function deleteInventoryItem(id) {
   openConfirm('Delete item?', 'This item will be removed from stock.', () => {
@@ -4738,7 +4670,7 @@ function calculateDrawerDiff() {
   const actual = Number(document.getElementById('drawerActual').value) || 0;
   const diff = actual - expected;
   const diffEl = document.getElementById('drawerDiff');
-  diffEl.textContent = money(diff) + ' EGP ' + (diff === 0 ? '(Exactly matches ✓)' : diff > 0 ? '(Increase in stairs 📈)' : '(shortage of stairs 📉)');
+  diffEl.textContent = money(diff) + ' EGP ' + (diff === 0 ? '(Exactly matches ✓)' : diff > 0 ? '(Drawer surplus 📈)' : '(Drawer shortage 📉)');
   diffEl.className = 'text-base font-black ' + (diff === 0 ? 'text-emerald-400' : diff > 0 ? 'text-cyan-400' : 'text-rose-400');
 }
 
@@ -4852,12 +4784,12 @@ function openShiftSettlementModal() {
     navigator.clipboard.writeText(summary);
     showToast('The shift report has been copied to the clipboard 📋 ready to send on WhatsApp', 'success');
   } else {
-    showToast(`Daily net:${money(metrics.available)}EGP`, 'info');
+    showToast(`Daily net: ${money(metrics.available)} EGP`, 'info');
   }
 }
 
 function openWalletTransferModal() {
-  showToast('The liquidity transfer feature between treasuries is being updated in the next release', 'info');
+  showToast('Transfers between cash drawers are coming in the next release', 'info');
 }
 
 function openTicketsModal() {
@@ -5002,7 +4934,7 @@ function buildFeedCardHTML(item) {
       </div>
       <div class="min-w-0 flex-1">
         <div class="text-xs font-black text-slate-900 dark:text-white truncate">
-          ${escapeHTML(item.notes || item.category || 'practical')}
+          ${escapeHTML(item.notes || item.category || 'Transaction')}
         </div>
         <div class="text-[10px] text-slate-400 font-bold mt-0.5 truncate">
           ${item.client ? `<span class="text-orange-400">${escapeHTML(item.client)}</span> • ` : ''}${payMethodHTML(item.paymentMethod)} • ${escapeHTML(item.date)}
@@ -5058,9 +4990,9 @@ renderTransactions = function() {
     if (fullList.length > TX_INITIAL_LIMIT && !isSearching) {
       showMoreWrap.classList.remove('hidden');
       if (showAllTransactions) {
-        showMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest${TX_INITIAL_LIMIT}transactions only)</span>`;
+        showMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest ${TX_INITIAL_LIMIT} only)</span>`;
       } else {
-        showMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${remainingCount}other transaction)</span>`;
+        showMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${remainingCount} more)</span>`;
       }
     } else {
       showMoreWrap.classList.add('hidden');
@@ -5161,9 +5093,9 @@ function renderHomeRecentFeed() {
     if (allSorted.length > TX_INITIAL_LIMIT) {
       homeMoreWrap.classList.remove('hidden');
       if (homeRecentExpanded) {
-        homeMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest${TX_INITIAL_LIMIT}transactions)</span>`;
+        homeMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest ${TX_INITIAL_LIMIT} only)</span>`;
       } else {
-        homeMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${rem}treatment)</span>`;
+        homeMoreBtn.innerHTML = `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${rem} more)</span>`;
       }
     } else {
       homeMoreWrap.classList.add('hidden');
@@ -5371,7 +5303,7 @@ function openUserProfileModal() {
   const method = isGuest ? 'guest' : getLoginMethod();
   if (methodBadge) {
     if (method === 'google') methodBadge.innerHTML = '<i class="fa-brands fa-google text-red-400"></i> Google';
-    else if (method === 'guest') methodBadge.innerHTML = '<i class="fa-solid fa-user-secret text-orange-400"></i>Visitor';
+    else if (method === 'guest') methodBadge.innerHTML = '<i class="fa-solid fa-user-secret text-orange-400"></i> Guest';
     else methodBadge.innerHTML = '<i class="fa-solid fa-envelope text-cyan-400"></i>Account  ';
   }
 
@@ -5392,7 +5324,7 @@ function openUserProfileModal() {
     const curMode = document.body.getAttribute('data-mode') || 'business';
     modeEl.textContent = curMode === 'business' ? 'Shop status 🏪  ' : 'Personal status 👤';
   }
-  if (txCountEl) txCountEl.textContent = `${getActiveTransactions().length}Transaction  `;
+  if (txCountEl) txCountEl.textContent = `${getActiveTransactions().length} transactions`;
 
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -5563,7 +5495,7 @@ function pumpNotices() {
   const d = document.createElement('div'); d.className = 'a7n-d'; d.textContent = o.text || '';
   body.append(t, d);
   const acts = document.createElement('div'); acts.className = 'a7n-acts';
-  (o.actions && o.actions.length ? o.actions : [{ label: 'Okay', primary: true }]).forEach(a => {
+  (o.actions && o.actions.length ? o.actions : [{ label: 'OK', primary: true }]).forEach(a => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = a.label;
     b.className = a.primary ? 'a7n-btn a7n-btn-p' : 'a7n-btn';
@@ -5591,7 +5523,7 @@ function clearNotices() { _noticeQueue.length = 0; closeNotice(); }
 /* ---------- 3) Contextual hints forOrFor a visit to each section ----------*/
 const SECTION_HINTS = {
   transactions: { icon: 'fa-receipt', title: 'Transaction history',
-    text: 'Here all your operations are sorted by the latest. You can modify or delete any operation, and if you delete it by mistake, there is an immediate rollback.' },
+    text: 'All your transactions are listed here, newest first. You can edit or delete any of them, and if you delete one by mistake you can undo it right away.' },
   debts: { icon: 'fa-handshake', title: 'Debts',
     text: 'Record a debt owed to you or owed you and set a due date, and you will be alerted when the due date approaches or delays.' },
   clients: { icon: 'fa-users', title: 'Clients',
@@ -5682,7 +5614,7 @@ function renderCatBudgets() {
       const row = document.createElement('label'); row.className = 'cb-in-row';
       const name = document.createElement('span'); name.textContent = c;
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.min = '0'; inp.inputMode = 'numeric'; inp.placeholder = 'Without limit';
+      inp.type = 'number'; inp.min = '0'; inp.inputMode = 'numeric'; inp.placeholder = 'No limit';
       inp.className = 'form-input cb-in'; inp.setAttribute('data-cat', c);
       if (categoryBudgets[c]) inp.value = categoryBudgets[c];
       row.append(name, inp); box.appendChild(row);
@@ -5720,8 +5652,8 @@ function checkCategoryBudgetAlert(type, category) {
     st.levels[category] = level;
     lsSet(CATALERT_KEY, JSON.stringify(st));
     showToast(level === 2
-      ? `⚠️ Over budget »${category}» (${money(used)}Who   ${money(limit)})`
-      : `Warning: It has arrived${pct.toFixed(0)}% of budget «${category}»`, level === 2 ? 'error' : 'info');
+      ? `⚠️ Over budget «${category}» (${money(used)} of ${money(limit)})`
+      : `Heads up: you've used ${pct.toFixed(0)}% of the «${category}» budget`, level === 2 ? 'error' : 'info');
   } else if (level < prev) {
     st.levels[category] = level; lsSet(CATALERT_KEY, JSON.stringify(st));
   }
@@ -5751,7 +5683,7 @@ function openGuestImportModal() {
   const list = document.getElementById('gimCounts');
   if (list) {
     list.innerHTML = '';
-    const items = [[g.tx.filter(t => !t._deleted).length, 'Financial operation'], [g.inv.length, 'Item in stock'], [g.rec.length, 'Recurring expense'], [g.machines.length, 'Charging machine']].filter(x => x[0] > 0);
+    const items = [[g.tx.filter(t => !t._deleted).length, 'transactions'], [g.inv.length, 'stock items'], [g.rec.length, 'recurring expenses'], [g.machines.length, 'charge machines']].filter(x => x[0] > 0);
     if (g.budget > 0) items.push(['✓', 'Monthly budget']);
     items.forEach(([n, label]) => {
       const li = document.createElement('li');
@@ -5768,7 +5700,7 @@ function closeGuestImportModal(dismiss) {
   if (dismiss && isRealCloudUser() && !lsGet(GUEST_IMPORT_KEY)) lsSet(GUEST_IMPORT_KEY, 'dismissed');
 }
 function maybeOfferGuestImport() {
-  if (!isRealCloudUser() || window._guestUpgradeInProgress) return;
+  if (!isRealCloudUser()) return;
   if (lsGet(GUEST_IMPORT_KEY)) return;
   if (!guestHasData()) return;
   openGuestImportModal();
@@ -5800,18 +5732,8 @@ function importGuestData() {
   if (typeof renderInventory === 'function') renderInventory();
   updateBudget();
   syncToCloud();
-  showToast('Visitor data has been transferred to your account ✓', 'success');
+  showToast('Guest data has been moved to your account ✓', 'success');
 }
-(function hookGuestUpgrade() {
-  const orig = window.upgradeGuestToGoogle;
-  if (typeof orig !== 'function') return;
-  window.upgradeGuestToGoogle = async function () {
-    window._guestUpgradeInProgress = true;      // This function is transferredDescriptionShe comes by herself, so we won’t ask again
-    try { await orig.apply(this, arguments); if (isRealCloudUser()) lsSet(GUEST_IMPORT_KEY, 'imported'); }
-    finally { window._guestUpgradeInProgress = false; }
-  };
-})();
-
 /* ---------- 6) reminderBackup weekY ----------*/
 let _backupCheckTimer = null;
 function scheduleBackupCheck() { clearTimeout(_backupCheckTimer); _backupCheckTimer = setTimeout(checkBackupReminder, 9000); }
@@ -5876,8 +5798,6 @@ window.addEventListener('DOMContentLoaded', () => updateConnectivityUI(false));
 /* ---------- 8) The filePersonal ---------- */
 function refreshProfileExtras() {
   const real = isRealCloudUser();
-  const banner = document.getElementById('profileGuestBanner');
-  if (banner) banner.hidden = real || !currentUser;
   const pill = document.getElementById('profileSyncPill');
   if (pill) {
     const off = navigator.onLine === false;
@@ -5888,7 +5808,7 @@ function refreshProfileExtras() {
   const imp = document.getElementById('profileImportTile');
   if (imp) imp.hidden = !(real && guestHasData());
   const lbl = document.getElementById('profileLogoutLabel');
-  if (lbl) lbl.textContent = real ? 'Sign out' : 'Exit visitor mode';
+  if (lbl) lbl.textContent = 'Sign out';
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -6005,7 +5925,7 @@ function saveChargeMachines() {
   renderMachineSummaries();
 }
 function mcTotal() { return _mcNum(chargeMachines.reduce((s, m) => s + m.balance, 0)); }
-function _mcCountLabel(n) { return n === 1 ? 'One machine' : n === 2 ? 'Two machines' : (n >= 3 && n <= 10) ? n + 'EGP   ' : n + 'Enabled  '; }
+function _mcCountLabel(n) { return n === 1 ? 'One machine' : n === 2 ? 'Two machines' : (n >= 3 && n <= 10) ? n + ' machines' : n + ' machines'; }
 function _mcFmtDate(ts) {
   try { return new Date(ts).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   catch (e) { return ''; }
@@ -6039,7 +5959,7 @@ function mcShowList() {
 }
 function mcRenderList() {
   document.getElementById('mcTotal').textContent = money(mcTotal());
-  document.getElementById('mcCountLine').textContent = chargeMachines.length ? _mcCountLabel(chargeMachines.length) : 'There is no possibility yet';
+  document.getElementById('mcCountLine').textContent = chargeMachines.length ? _mcCountLabel(chargeMachines.length) : 'No machines yet';
   const list = document.getElementById('mcList');
   const empty = document.getElementById('mcEmpty');
   list.replaceChildren();
@@ -6062,7 +5982,7 @@ function mcAddMachine() {
   const balEl = document.getElementById('mcNewBal');
   const name = sanitizeString(nameEl.value, 60);
   if (!name) { showToast('Write the name of the machine', 'error'); nameEl.focus(); return; }
-  if (chargeMachines.length >= MC_MAX_MACHINES) { showToast(`reached the maximum (${MC_MAX_MACHINES}machine)`, 'error'); return; }
+  if (chargeMachines.length >= MC_MAX_MACHINES) { showToast(`You've reached the maximum (${MC_MAX_MACHINES} machines)`, 'error'); return; }
   if (chargeMachines.some(m => m.name === name)) { showToast('There is a machine with the same name', 'error'); return; }
   const bal = balEl.value === '' ? 0 : _mcNum(balEl.value);
   const now = Date.now();
@@ -6128,8 +6048,8 @@ function _mcHistRow(e) {
   const sub = document.createElement('small');
   let line = _mcFmtDate(e.ts);
   if (e.type === 'rename') line += ' • ' + e.note;
-  else if (e.type !== 'create') line += `• Who   ${money(e.before)}To   ${money(e.after)}`;
-  else line += `Machine  • With an opening balance   ${money(e.after)}`;
+  else if (e.type !== 'create') line += `• From ${money(e.before)} to ${money(e.after)}`;
+  else line += ` • Opening balance ${money(e.after)}`;
   if (e.type !== 'rename' && e.note) line += ' • ' + e.note;
   sub.textContent = line;
   body.append(t, sub);
@@ -6233,9 +6153,9 @@ function _admAgo(d) {
   const days = Math.floor((Date.now() - d.getTime()) / 864e5);
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
-  if (days < 30) return `Who   ${days}day  `;
-  if (days < 365) return `Who   ${Math.floor(days / 30)}A month  `;
-  return `Who   ${Math.floor(days / 365)}year`;
+  if (days < 30) return `for ${days} days`;
+  if (days < 365) return `for ${Math.floor(days / 30)} months`;
+  return `for ${Math.floor(days / 365)} years`;
 }
 function _admEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -6396,7 +6316,7 @@ async function renderUsersList() {
     name: u => (u.name || u.email || '').toLowerCase() }[admSort];
   list.sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
   list.sort((a, b) => (b.isSuper - a.isSuper));
-  if (count) count.textContent = `${list.length}Who   ${admUsers.length}User  `;
+  if (count) count.textContent = `${list.length} of ${admUsers.length} users`;
   // Filter strips
   const chips = document.getElementById('admRoleChips');
   if (chips) {
@@ -6435,9 +6355,9 @@ function admExportUsersCSV() {
 async function admLog(action, uid, details) { return admWriteAudit(action, uid, details); }
 function _admErrText(e, base) {
   const c = e && e.code;
-  if (c === 'permission-denied') return base + ': New rules (admin_audit / admin_notes) You haven’t posted yetFirebase';
+  if (c === 'permission-denied') return base + ': the new rules (admin_audit / admin_notes) haven’t been published to Firebase yet';
   if (c === 'unavailable') return base + ': There is no internet connection';
-  if (c === 'failed-precondition') return base + ': Firestore I need an index (Index) — Open theConsole See the link in the error message';
+  if (c === 'failed-precondition') return base + ': Firestore needs an index — open the Console and follow the link in the error message';
   return base + (c ? ` (${c})` : '');
 }
 function admCloseUser() {
@@ -6481,7 +6401,7 @@ function admRenderDrawer(u) {
   const cnt = v => Array.isArray(v) ? v.length : '—';
   [['Creation date', _admFmt(u.created)], ['Last entry', _admFmtFull(u.lastLogin) + (u.lastLogin ? ` (${_admAgo(u.lastLogin)})` : '')],
    ['Last sync', _admFmtFull(u.synced)], ['Login method', loginMethod],
-   ['numberTransactions', typeof dd.txCount === 'number' ? dd.txCount : '—'], ['VarietiesThe store', cnt(dd.inventory)],
+   ['Number of transactions', typeof dd.txCount === 'number' ? dd.txCount : '—'], ['Items in stock', cnt(dd.inventory)],
    ['Charge machines', cnt(dd.chargeMachines)], ['Monthly budget', dd.budget ? money(dd.budget) + ' EGP' : '—']
   ].forEach(([k, v]) => { const c = _admEl('div', 'adm-kv'); c.append(_admEl('small', '', k), _admEl('b', '', String(v))); info.appendChild(c); });
   const uidRow = _admEl('div', 'adm-kv wide');
@@ -6548,7 +6468,7 @@ function admToggleSuspend() {
         const fresh = admUsers.find(x => x.id === u.id); if (fresh) admRenderDrawer(fresh);
         admLoadActivity(u.id);
         if (adminActiveTab === 'users') renderUsersList(); else if (adminActiveTab === 'overview') renderAdminOverview();
-      } catch (e) { showToast('Execution failedTransaction', 'error'); }
+      } catch (e) { showToast('Action failed', 'error'); }
     });
 }
 async function admLoadNote(uid) {
@@ -6560,7 +6480,7 @@ async function admLoadNote(uid) {
     ta.value = doc.exists ? (doc.data().text || '') : '';
     ta.disabled = false;
   } catch (e) {
-    document.getElementById('admNoteStatus').textContent = _admErrText(e, 'Unable todownload Observation'); console.warn('admin_notes read failed:', e.code, e.message);
+    document.getElementById('admNoteStatus').textContent = _admErrText(e, 'Couldn’t load the note'); console.warn('admin_notes read failed:', e.code, e.message);
   }
 }
 async function admSaveNote() {
@@ -6569,9 +6489,9 @@ async function admSaveNote() {
   const st = document.getElementById('admNoteStatus');
   try {
     await db.collection('admin_notes').doc(uid).set({ text, by: currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    st.textContent = 'DoneSave ✓';
+    st.textContent = 'Saved ✓';
     admLog('note', uid, {});
-  } catch (e) { st.textContent = _admErrText(e, 'Unable toSave'); console.warn('admin_notes write failed:', e.code, e.message); }
+  } catch (e) { st.textContent = _admErrText(e, 'Couldn’t save'); console.warn('admin_notes write failed:', e.code, e.message); }
 }
 const ADM_ACTION_LABELS = { role_change: 'Role changed', suspend: 'Account suspended', unsuspend: 'Account reactivated', permissions: 'Permissions updated', note: 'Note updated', open_full_access: 'Opened full access', view_full_access: 'Viewed document', save_full_access: 'Updated document', delete_full_access: 'Deleted document', create_full_access: 'Created document', export_full_access: 'Exported documents', open_view_as: 'Opened account as owner', close_view_as: 'Returned from account view', edit_as_owner: 'Edit during account view' };
 async function admLoadActivity(uid) {
@@ -6582,7 +6502,7 @@ async function admLoadActivity(uid) {
     if (admCurrentUid !== uid) return;
     const items = snap.docs.map(d => d.data()).sort((a, b) => ((b.ts && b.ts.seconds) || 0) - ((a.ts && a.ts.seconds) || 0)).slice(0, 15);
     host.replaceChildren();
-    if (!items.length) { host.appendChild(_admEl('div', 'adm-empty', 'NothingActions Registered administration')); return; }
+    if (!items.length) { host.appendChild(_admEl('div', 'adm-empty', 'No admin actions recorded')); return; }
     items.forEach(it => {
       const row = _admEl('div', 'adm-act');
       let extra = '';
@@ -6592,7 +6512,7 @@ async function admLoadActivity(uid) {
         _admEl('small', '', `${_admFmtFull(_admDate(it.ts))} • ${it.byEmail || ''}`));
       host.appendChild(row);
     });
-  } catch (e) { host.replaceChildren(_admEl('div', 'adm-empty', _admErrText(e, 'Unable todownload Record theActions'))); console.warn('admin_audit read failed:', e.code, e.message); }
+  } catch (e) { host.replaceChildren(_admEl('div', 'adm-empty', _admErrText(e, 'Couldn’t load the action log'))); console.warn('admin_audit read failed:', e.code, e.message); }
 }
 
 
@@ -7225,13 +7145,13 @@ function renderTxSummary(list) {
   list.forEach(t => { const a = Number(t.amount) || 0; if (t.type === 'income') inc += a; else out += a; });
   host.innerHTML =
     _chip('Revenue', `<span class="money-val">${money(inc)}</span>`, 'in') +
-    _chip('theExpenseat', `<span class="money-val">${money(out)}</span>`, 'out') +
+    _chip('Expenses', `<span class="money-val">${money(out)}</span>`, 'out') +
     _chip('Net', `<span class="money-val">${inc - out >= 0 ? '' : '-'}${money(Math.abs(inc - out))}</span>`, inc - out >= 0 ? 'net' : 'out') +
     _chip('Transactions', String(list.length), 'cnt');
 }
 buildFeedCardHTML = function (item) {
   const m = _txMeta(item);
-  const title = escapeHTML(item.notes || item.category || 'practical');
+  const title = escapeHTML(item.notes || item.category || 'Transaction');
   const time = item.time ? formatTimeTo12Hour(item.time) : '';
   const sub = [item.client ? `<span class="tx-cl">${escapeHTML(item.client)}</span>` : '', payMethodHTML(item.paymentMethod), escapeHTML(time || item.date)].filter(Boolean).join(' <i class="tx-dot"></i> ');
   return `
@@ -7271,8 +7191,8 @@ renderTransactions = function () {
     if (fullList.length > TX_INITIAL_LIMIT && !isSearching) {
       showMoreWrap.classList.remove('hidden');
       showMoreBtn.innerHTML = showAllTransactions
-        ? `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest${TX_INITIAL_LIMIT}transactions only)</span>`
-        : `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${remaining} MGeneralfor himOther)</span>`;
+        ? `<i class="fa-solid fa-chevron-up"></i> <span>Show less (latest ${TX_INITIAL_LIMIT} only)</span>`
+        : `<i class="fa-solid fa-chevron-down"></i> <span>Show more (+${remaining} more)</span>`;
     } else showMoreWrap.classList.add('hidden');
   }
 
@@ -7310,7 +7230,7 @@ renderTransactions = function () {
       tr.innerHTML = `
         <td class="tx-c1"><div class="tx-main">
           <span class="tx-ic ${m.cls}"><i class="fa-solid ${m.icon}"></i></span>
-          ${item.receipt ? `<img src="${safeReceiptURL(item.receipt)}" class="tx-rcpt" alt="Transaction image" title="Zoom inImage" onclick="viewReceiptImage(this.src)">` : ''}
+          ${item.receipt ? `<img src="${safeReceiptURL(item.receipt)}" class="tx-rcpt" alt="Transaction image" title="Zoom in" onclick="viewReceiptImage(this.src)">` : ''}
           <div class="tx-t"><b>${escapeHTML(item.notes || item.category || 'Without statement')}</b>
             <small><span class="tx-cat">${escapeHTML(item.category || m.label)}</span>${item.reference ? ` <i class="tx-dot"></i> Reference: ${escapeHTML(item.reference)}` : ''}</small></div>
         </div></td>
@@ -7355,13 +7275,13 @@ function _clientDataMap() {
 function _ago(ts) {
   if (!ts) return '—';
   const d = Math.floor((Date.now() - ts) / 864e5);
-  if (d <= 0) return 'Today'; if (d === 1) return 'Yesterday'; if (d < 30) return `from${d}day`;
-  if (d < 365) return `from${Math.floor(d / 30)} month`; return `from${Math.floor(d / 365)} year`;
+  if (d <= 0) return 'Today'; if (d === 1) return 'Yesterday'; if (d < 30) return `${d} days ago`;
+  if (d < 365) return `${Math.floor(d / 30)} mo ago`; return `${Math.floor(d / 365)} yr ago`;
 }
 function _clientStatus(s) {
   if (s.overdue) return ['Late payment', 'bad'];
   if (s.rec > 0) return ['He has a debt', 'warn'];
-  if (s.pay > 0) return ['He deserves it', 'info'];
+  if (s.pay > 0) return ['Owed to them', 'info'];
   if (s.debtTotal > 0) return ['Fully paid', 'ok'];
   return ['Without debt', 'mut'];
 }
@@ -7386,7 +7306,7 @@ renderClients = function () {
     const late = all.filter(c => c.overdue).length;
     sum.innerHTML =
       _chip('Clients', String(all.length), 'cnt') +
-      _chip('Worthy of you', `<span class="money-val">${money(rec)}</span>`, 'warn') +
+      _chip('Owed to you', `<span class="money-val">${money(rec)}</span>`, 'warn') +
       _chip('You deserve it', `<span class="money-val">${money(pay)}</span>`, 'info') +
       _chip('Late', String(late), late ? 'out' : 'mut');
   }
@@ -7395,7 +7315,7 @@ renderClients = function () {
   if (chips) {
     const counts = { all: all.length, owes: all.filter(c => c.rec > 0).length, owed: all.filter(c => c.pay > 0).length, settled: all.filter(c => c.rec === 0 && c.pay === 0).length };
     chips.replaceChildren();
-    [['all', 'All'], ['owes', 'They have debts'], ['owed', 'He deserves itM'], ['settled', 'Without debt']].forEach(([k, label]) => {
+    [['all', 'All'], ['owes', 'They have debts'], ['owed', 'Owed to them'], ['settled', 'No debts']].forEach(([k, label]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'filter-pill' + (clientFilter === k ? ' active' : '');
       b.textContent = `${label} ${counts[k]}`;
@@ -7434,12 +7354,12 @@ renderClients = function () {
         <div><small>You deserve it</small><b class="money-val ${c.pay > 0 ? 'info' : ''}">${money(c.pay)}</b></div>
         <div><small>Total services</small><b class="money-val ok">${money(c.income)}</b></div>
       </div>
-      ${pct !== null ? `<div class="cl-prog" title="Repayment rate"><div class="cl-prog-h"><small>Repayment rateDebts</small><small>${pct}%</small></div><div class="cl-bar"><i style="width:${pct}%"></i></div></div>` : ''}
+      ${pct !== null ? `<div class="cl-prog" title="Repayment rate"><div class="cl-prog-h"><small>Debt repayment rate</small><small>${pct}%</small></div><div class="cl-bar"><i style="width:${pct}%"></i></div></div>` : ''}
       <div class="cl-acts">
         <button type="button" class="cl-btn pri" data-a="ledger"><i class="fa-solid fa-folder-open"></i> Account statement</button>
-        <button type="button" class="cl-btn" data-a="debt" title="New religion"><i class="fa-solid fa-plus"></i> religion</button>
+        <button type="button" class="cl-btn" data-a="debt" title="New debt"><i class="fa-solid fa-plus"></i> Debt</button>
         <button type="button" class="cl-btn wa" data-a="wa" title="WhatsAppClient" aria-label="WhatsAppClient"><i class="fa-brands fa-whatsapp"></i></button>
-        <button type="button" class="cl-btn ic" data-a="phone" title="numberClient" aria-label="numberClient"><i class="fa-solid fa-phone"></i></button>
+        <button type="button" class="cl-btn ic" data-a="phone" title="Client number" aria-label="Client number"><i class="fa-solid fa-phone"></i></button>
       </div>`;
     card.querySelector('.cl-av').textContent = c.name.charAt(0).toUpperCase();
     card.querySelector('.cl-name').textContent = c.name;
@@ -7467,8 +7387,8 @@ renderClients = function () {
         const fmt = ts => ts && isFinite(ts) ? new Date(ts).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
         const [stTxt, stCls] = _clientStatus(s);
         const pct = s.debtTotal > 0 ? Math.round((s.debtPaid / s.debtTotal) * 100) + '%' : '—';
-        const items = [['Status', `<span class="cl-st st-${stCls}">${stTxt}</span>`], ['numberTransactions', String(s.count)], ['OrLTGeneralto', fmt(s.first)],
-          ['last tGeneralto', `${fmt(s.last)}<em>${_ago(s.last)}</em>`], ['Repayment rate', pct]];
+        const items = [['Status', `<span class="cl-st st-${stCls}">${stTxt}</span>`], ['Number of transactions', String(s.count)], ['First transaction', fmt(s.first)],
+          ['Last transaction', `${fmt(s.last)}<em>${_ago(s.last)}</em>`], ['Repayment rate', pct]];
         host.innerHTML = items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
       }
     } catch (e) { console.warn(e); }
@@ -7629,7 +7549,7 @@ renderDebts = function () {
         ${!i.isPaid && i.rec ? `<button type="button" class="db-btn wa" data-a="remind"><i class="fa-brands fa-whatsapp"></i> reminder</button>` : ''}
         <button type="button" class="db-btn" data-a="toggle">${i.isPaid ? '<i class="fa-solid fa-rotate-left"></i> reopen' : '<i class="fa-solid fa-check-double"></i> Complete settlement'}</button>
         <button type="button" class="db-ib" data-a="card" title="claim card (Image)"><i class="fa-solid fa-image"></i></button>
-        <button type="button" class="db-ib" data-a="edit" title="amendment"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="db-ib" data-a="edit" title="Edit"><i class="fa-solid fa-pen"></i></button>
         <button type="button" class="db-ib del" data-a="del" title="delete"><i class="fa-solid fa-trash-can"></i></button>
       </div>`;
     card.querySelector('.db-name').textContent = d.notes || 'Religion without statement';
@@ -7646,7 +7566,7 @@ renderDebts = function () {
     const badge = getDueDateBadge(d);
     if (badge) { const w = document.createElement('span'); w.innerHTML = badge; meta.appendChild(w); }
     if (d.receipt) {
-      const img = document.createElement('img'); img.src = d.receipt; img.className = 'db-rcpt'; img.alt = 'Attached'; img.title = 'Preview theAttached';
+      const img = document.createElement('img'); img.src = d.receipt; img.className = 'db-rcpt'; img.alt = 'Attached'; img.title = 'Preview attachment';
       img.addEventListener('click', () => viewReceiptImage(img.src)); meta.appendChild(img);
     }
     if (!meta.childNodes.length) meta.remove();
@@ -7673,7 +7593,7 @@ let pcTimer = null;
 function openProUpsell() {
   const m = document.getElementById('proUpsellModal'); if (!m) return;
   const cta = document.getElementById('proUpCta'), txt = document.getElementById('proUpText');
-  if (PRO_CONTACT_URL) { cta.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Continue to upgrade'; txt.textContent = 'Contact us and we will activate your subscriptionPro.'; }
+  if (PRO_CONTACT_URL) { cta.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Contact us to upgrade'; txt.textContent = 'Contact us and we’ll activate your Pro subscription.'; }
   m.classList.remove('hidden'); m.classList.add('flex');
 }
 function closeProUpsell() { const m = document.getElementById('proUpsellModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
@@ -7807,23 +7727,23 @@ function _schedulePC() { clearTimeout(pcTimer); pcTimer = setTimeout(() => { try
    ========================================================= */
 const TEAM_MAX_MEMBERS = 5;   // Maximum number of members (Activeyen+ InvitationsPendingE)
 const TEAM_PERMS = [
-  { k: 'addIncome',  label: 'Add Revenue',            ic: 'fa-circle-arrow-down', g: 'Transactions' },
-  { k: 'addExpense', label: 'Add an expenseAndGood',       ic: 'fa-circle-arrow-up',   g: 'Transactions' },
-  { k: 'editTx',     label: 'amendmentTransactions',           ic: 'fa-pen',               g: 'Transactions' },
+  { k: 'addIncome',  label: 'Add income',            ic: 'fa-circle-arrow-down', g: 'Transactions' },
+  { k: 'addExpense', label: 'Add expenses & charity',       ic: 'fa-circle-arrow-up',   g: 'Transactions' },
+  { k: 'editTx',     label: 'Edit transactions',           ic: 'fa-pen',               g: 'Transactions' },
   { k: 'deleteTx',   label: 'delete Transactions',             ic: 'fa-trash-can',         g: 'Transactions' },
   { k: 'debts',      label: 'Debts (view and manage)',      ic: 'fa-handshake',         g: 'Management' },
   { k: 'clients',    label: 'Customer book',             ic: 'fa-users',             g: 'Management' },
   { k: 'machines',   label: 'Charge machines',                ic: 'fa-bolt',              g: 'Management' },
   { k: 'inventory',  label: 'The store',                   ic: 'fa-boxes-stacked',     g: 'Management' },
   { k: 'totals',     label: 'See balances and profits',    ic: 'fa-chart-line',        g: 'Reports' },
-  { k: 'reports',    label: 'Reports andExport',        ic: 'fa-file-pdf',          g: 'Reports' }
+  { k: 'reports',    label: 'Reports & export',        ic: 'fa-file-pdf',          g: 'Reports' }
 ];
 const TEAM_PERM_KEYS = TEAM_PERMS.map(p => p.k);
 const _allPerms = v => Object.fromEntries(TEAM_PERM_KEYS.map(k => [k, v]));
 const TEAM_PRESETS = {
   manager:    { name: 'Manager a team', ic: 'fa-user-tie',   perms: _allPerms(true) },
   accountant: { name: 'accountant',     ic: 'fa-calculator', perms: { ..._allPerms(false), addIncome: true, addExpense: true, editTx: true, debts: true, clients: true, machines: true, inventory: true, totals: true, reports: true } },
-  cashier:    { name: 'CashYer',     ic: 'fa-cash-register', perms: { ..._allPerms(false), addIncome: true, addExpense: true, debts: true, machines: true } },
+  cashier:    { name: 'Cashier',     ic: 'fa-cash-register', perms: { ..._allPerms(false), addIncome: true, addExpense: true, debts: true, machines: true } },
   viewer:     { name: 'viewer',     ic: 'fa-eye',        perms: { ..._allPerms(false), totals: true, reports: true, clients: true } },
   custom:     { name: 'Custom',      ic: 'fa-sliders',    perms: null }
 };
@@ -7847,7 +7767,7 @@ function teamHas(f) {
 }
 function teamDeny(perm) {
   if (!isTeamMode() || (teamPerms && teamPerms[perm] === true)) return false;
-  showToast('You do not have permission to do thisTransaction', 'error');
+  showToast('You don’t have permission to do this', 'error');
   return true;
 }
 const _origHasFeature = hasFeature;
@@ -7865,7 +7785,7 @@ function applyTeamUI() {
   const canAdd = !team || ['addIncome', 'addExpense', 'debts', 'machines'].some(k => teamPerms && teamPerms[k] === true);
   b.classList.toggle('team-no-add', !canAdd);
   const chip = document.getElementById('teamChip');
-  if (chip) { chip.hidden = !team; chip.innerHTML = team ? `<i class="fa-solid fa-people-group"></i> a team${escapeHTML(teamOwnerName || '')}` : ''; }
+  if (chip) { chip.hidden = !team; chip.innerHTML = team ? `<i class="fa-solid fa-people-group"></i> Team ${escapeHTML(teamOwnerName || '')}` : ''; }
   if (team) {
     const badge = document.getElementById('roleBadge');
     if (badge) { badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border border-violet-500/40 text-violet-400'; badge.innerHTML = '<i class="fa-solid fa-people-group"></i> team member'; }
@@ -7939,7 +7859,7 @@ function openWorkspaceSwitcher() {
     b.addEventListener('click', () => { if (!active) switchWorkspace(key); else closeWorkspaceSwitcher(); });
     return b;
   };
-  list.appendChild(mk('My accountPersonal', 'Your private data', 'self', !isTeamMode(), 'fa-user'));
+  list.appendChild(mk('My personal account', 'Your private data', 'self', !isTeamMode(), 'fa-user'));
   teamMemberships.forEach(t => {
     const preset = (TEAM_PRESETS[t.preset] || TEAM_PRESETS.custom).name;
     list.appendChild(mk('a team' + t.ownerName, 'Your turn:' + preset, t.ownerUid, isTeamMode() && workspaceUid === t.ownerUid, 'fa-people-group'));
@@ -7952,7 +7872,7 @@ function closeWorkspaceSwitcher() { const m = document.getElementById('wsModal')
 function leaveCurrentTeam() {
   if (!isTeamMode()) return;
   const owner = workspaceUid;
-  openConfirm('Leaving the team?', `You will graduate from a team   <b>${escapeHTML(teamOwnerName)}</b>You cannot enter his data except with a new invitation.`, async () => {
+  openConfirm('Leaving the team?', `You will leave the team <b>${escapeHTML(teamOwnerName)}</b> and won’t be able to access its data without a new invitation.`, async () => {
     try {
       await db.collection('users').doc(owner).collection('members').doc(currentUser.uid).delete();
       await db.collection('users').doc(currentUser.uid).collection('memberships').doc(owner).delete();
@@ -7994,7 +7914,7 @@ async function acceptTeamInvite() {
     setTimeout(() => location.reload(), 600);
   } catch (e) {
     console.warn(e);
-    showToast(e.code === 'permission-denied' ? 'Unable to join: Make sure your email is activated and has rulesFirestore New published' : 'Unable to join the team', 'error');
+    showToast(e.code === 'permission-denied' ? 'Couldn’t join: make sure your email is verified and the new Firestore rules are published' : 'Couldn’t join the team', 'error');
   }
 }
 async function declineTeamInvite() {
@@ -8013,7 +7933,7 @@ let _tmPreset = 'cashier';
 
 function openTeamModal() {
   if (!requireAuth()) return;
-  if (!isRealCloudUser()) { showToast('The work team Requires a registered account (not visitor mode)', 'error'); return; }
+  if (!isRealCloudUser()) { showToast('Teams require a signed-in account', 'error'); return; }
   const m = document.getElementById('teamModal');
   m.classList.remove('hidden'); m.classList.add('flex');
   const allowed = hasFeature('team');
@@ -8034,14 +7954,14 @@ async function teamRefresh() {
     _tmData.members = ms.docs.map(d => ({ id: d.id, ...d.data() }));
     _tmData.invites = is.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.status === 'pending');
   } catch (e) {
-    list.replaceChildren(_admEl('div', 'adm-loading err', e.code === 'permission-denied' ? 'Need to publish rulesFirestore New (firestore.rules)' : 'Unable todownload team'));
+    list.replaceChildren(_admEl('div', 'adm-loading err', e.code === 'permission-denied' ? 'The new Firestore rules (firestore.rules) need to be published' : 'Couldn’t load the team'));
     return;
   }
   renderTeamList();
 }
 function _permSummary(perms) {
   const n = TEAM_PERM_KEYS.filter(k => perms && perms[k] === true).length;
-  return `${n} from${TEAM_PERM_KEYS.length} powers`;
+  return `${n} of ${TEAM_PERM_KEYS.length} permissions`;
 }
 function renderTeamList() {
   const list = document.getElementById('tmList'); list.replaceChildren();
@@ -8070,7 +7990,7 @@ function renderTeamList() {
       name: m.name, email: m.email, preset: m.preset, perms: m.perms, off: !active,
       stCls: active ? 'st-ok' : 'st-mut', stTxt: active ? 'Active' : 'Suspended',
       actions: [
-        { ic: 'fa-sliders', title: 'amendmentPermissions', fn: () => openMemberEditor('edit', m) },
+        { ic: 'fa-sliders', title: 'Edit permissions', fn: () => openMemberEditor('edit', m) },
         { ic: active ? 'fa-user-lock' : 'fa-lock-open', title: active ? 'Stop the member' : 'Activate the member', fn: () => teamToggleActive(m) },
         { ic: 'fa-user-xmark', title: 'remove From the team', cls: 'del', fn: () => teamRemoveMember(m) }
       ]
@@ -8080,7 +8000,7 @@ function renderTeamList() {
     list.appendChild(row({
       name: i.name, email: i.email, preset: i.preset, perms: i.perms, stCls: 'st-info', stTxt: 'Waiting for acceptance',
       actions: [
-        { ic: 'fa-sliders', title: 'amendmentPermissions', fn: () => openMemberEditor('invite', i) },
+        { ic: 'fa-sliders', title: 'Edit permissions', fn: () => openMemberEditor('invite', i) },
         { ic: 'fa-xmark', title: 'Cancel Invitation', cls: 'del', fn: () => teamCancelInvite(i) }
       ]
     }));
@@ -8099,7 +8019,7 @@ function openMemberEditor(mode, rec) {
   document.getElementById('tmEdTitle').textContent = isAdd ? 'Add a team member' : 'Modify member permissions';
   const nameEl = document.getElementById('tmName'), emailEl = document.getElementById('tmEmail');
   nameEl.value = isAdd ? '' : (rec.name || ''); emailEl.value = isAdd ? '' : (rec.email || ''); emailEl.disabled = !isAdd;
-  document.getElementById('tmEdHint').textContent = isAdd ? 'The member isIncome With the same email (Google Or An activated email), and an invitation will appear when he logs in.' : '';
+  document.getElementById('tmEdHint').textContent = isAdd ? 'The member signs in with this same email (Google or a verified email) and will see an invitation after signing in.' : '';
   renderMemberEditor();
   const m = document.getElementById('memberEditModal'); m.classList.remove('hidden'); m.classList.add('flex');
 }
@@ -8150,16 +8070,16 @@ async function saveMember() {
     } else if (_tmEdit.mode === 'edit') {
       const m = _tmEdit.rec;
       await db.collection('users').doc(me.uid).collection('members').doc(m.id).update({ perms, preset: _tmPreset, name: name || m.name || '' });
-      showToast('It was completedSave permissions ✓', 'success');
+      showToast('Permissions saved ✓', 'success');
     } else {
       const i = _tmEdit.rec;
       await db.collection('team_invites').doc(i.id).update({ perms, preset: _tmPreset, name });
-      showToast('It was completedUpdate Invitation✓', 'success');
+      showToast('Invitation updated ✓', 'success');
     }
     closeMemberEditor(); teamRefresh();
   } catch (e) {
     console.warn(e);
-    showToast(e.code === 'permission-denied' ? 'not allowed— subscriptionPro required,Or rulesFirestore The new one has not yet been published' : 'Unable toSave', 'error');
+    showToast(e.code === 'permission-denied' ? 'Not allowed — a Pro subscription is required, or the new Firestore rules haven’t been published yet' : 'Couldn’t save', 'error');
   }
 }
 async function teamToggleActive(m) {
@@ -8177,8 +8097,8 @@ function teamRemoveMember(m) {
 }
 function teamCancelInvite(i) {
   openConfirm('Cancel Invitation?', `You will cancel the invitation sent to <b>${escapeHTML(i.email)}</b>.`, async () => {
-    try { await db.collection('team_invites').doc(i.id).delete(); showToast('It was completedCancel Invitation', 'info'); teamRefresh(); }
-    catch (e) { showToast('Unable toCancel', 'error'); }
+    try { await db.collection('team_invites').doc(i.id).delete(); showToast('Invitation cancelled', 'info'); teamRefresh(); }
+    catch (e) { showToast('Couldn’t cancel', 'error'); }
   });
 }
 
@@ -8269,12 +8189,12 @@ function setGoogleBusy(busy) {
 function _loginErrorText(code) {
   return ({
     'auth/network-request-failed': 'There is no internet connection. Check the network and try again.',
-    'auth/unauthorized-domain': 'This domain is not added toFirebase (Authorized domains). Add it from settingsAuthentication.',
-    'auth/operation-not-allowed': 'Login Google is not activatedFirebase.',
+    'auth/unauthorized-domain': 'This domain isn’t added in Firebase (Authorized domains). Add it from the Authentication settings.',
+    'auth/operation-not-allowed': 'Google sign-in isn’t enabled in Firebase.',
     'auth/too-many-requests': 'Many attempts. Wait a while and try again.',
-    'auth/user-disabled': 'This accountSuspended. Connect withManagement.',
+    'auth/user-disabled': 'This account is suspended. Contact the administrator.',
     'auth/web-storage-unsupported': 'The browser prevents cookies from being stored. Activate itOr Open the site in Another browser.',
-    'auth/operation-not-supported-in-this-environment': 'This browser does not supportLogin With Google.Open the site in Chrome Or Safari.',
+    'auth/operation-not-supported-in-this-environment': 'This browser doesn’t support Google sign-in. Open the site in Chrome or Safari.',
     'auth/account-exists-with-different-credential': 'This email is registered with a different login method.'
   })[code] || '';
 }
@@ -8307,9 +8227,8 @@ async function handleRedirectResult() {
     const ib = document.getElementById('loginInstallBtn'); if (ib) ib.hidden = isAppStandalone();
     return r;
   };
-  // وضع الزائر اتشال: أي جلسة زائر قديمة على الجهاز بتتمسح، ولو حد نادى الدالة بترجّعه لشاشة الدخول
+  // وضع الزائر اتشال: أي جلسة زائر قديمة على الجهاز بتتمسح
   try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
-  window.loginAsGuest = function () { try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {} showLoginWall(); };
   const oh = window.hideAuthLoading;
   window.hideAuthLoading = function () {
     const r = oh.apply(this, arguments);
@@ -8405,11 +8324,11 @@ function _renderLockState() {
   clearInterval(_lockTimer);
   if (left > 0) {
     _lockPad && _lockPad.setLocked(true);
-    err.hidden = false; err.textContent = `A lot of wrong attempts— Try again${left} second`;
+    err.hidden = false; err.textContent = `Too many wrong attempts — try again in ${left}s`;
     _lockTimer = setInterval(() => {
       const l = Math.ceil(((_pinFailState().until || 0) - Date.now()) / 1000);
       if (l <= 0) { clearInterval(_lockTimer); _lockPad && _lockPad.setLocked(false); err.hidden = true; }
-      else err.textContent = `A lot of wrong attempts— Try again${l} second`;
+      else err.textContent = `Too many wrong attempts — try again in ${l}s`;
     }, 500);
   } else { _lockPad && _lockPad.setLocked(false); }
 }
@@ -8466,12 +8385,12 @@ async function forgotPinUnlock() {
   if (!currentUser) return;
   const user = currentUser;
   if (!isRealCloudUser()) {   // Visitor: There is no identity to verify→ Remove the lock You wipeVisitor data
-    openConfirm('Forgot the code?', 'Remove the lock In visitor mode<b>You will erase everythingVisitor data</b> Saved on the device, because there is no account to verify. Continue?', () => {
+    openConfirm('Forgot the code?', 'Removing the lock without an account <b>will erase all local guest data</b> saved on this device, because there is no account to verify you. Continue?', () => {
       const suffix = '::' + user.uid;
       Object.keys(localStorage).filter(k => k.endsWith(suffix)).forEach(k => localStorage.removeItem(k));
       transactions = []; inventoryItems = []; recurringExpenses = []; chargeMachines = []; categoryBudgets = {};
       hidePinLock(); loadAllLocal(); refreshAll(); updatePinUI();
-      showToast('has been erasedVisitor data andRemove the lock', 'info');
+      showToast('Guest data erased and lock removed', 'info');
     });
     return;
   }
@@ -8489,7 +8408,7 @@ async function forgotPinUnlock() {
   } catch (error) {
     const c = error && error.code;
     if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
-    showToast(c === 'auth/popup-blocked' ? 'The browser blocks the verification window. Allow pop-ups and try again.' : 'Identity verification failed. Try logging outIncome Again.', 'error');
+    showToast(c === 'auth/popup-blocked' ? 'The browser blocks the verification window. Allow pop-ups and try again.' : 'Identity verification failed. Try signing out and signing in again.', 'error');
   }
 }
 
@@ -8500,7 +8419,7 @@ function _setupUI() {
   if (s1) s1.classList.toggle('on', true); if (s2) s2.classList.toggle('on', _setupStep === 2);
   const had = !!getPin();
   document.getElementById('pinTitle').textContent = _setupStep === 1 ? (had ? 'Change the lock code' : 'Create a lock code') : 'Confirm the code';
-  document.getElementById('pinSub').textContent = _setupStep === 1 ? 'Choose a 4 to 6 digit code' : 'Type the same code again forto be sure';
+  document.getElementById('pinSub').textContent = _setupStep === 1 ? 'Choose a 4 to 6 digit code' : 'Type the same code again to confirm';
 }
 function _setupError(msg) { const e = document.getElementById('pinError'); e.textContent = msg || ''; e.hidden = !msg; }
 function openPinModal() {
@@ -8521,11 +8440,11 @@ async function pinSetupSubmit(pin) {
   if (!/^\d{4,6}$/.test(pin)) { _setupError('The code must be 4To 6 numbers'); _setupPad.shake(); return; }
   if (_setupStep === 1) { _setupFirst = pin; _setupStep = 2; _setupPad.reset(); _setupUI(); return; }
   if (pin !== _setupFirst) {
-    _setupError('The two symbols are not identical— Start from theOrto');
+    _setupError('The codes don’t match — start over');
     _setupPad.shake(); _setupStep = 1; _setupFirst = ''; _setupPad.reset(); _setupUI(); return;
   }
   try { await savePinEverywhere(pin); }
-  catch (e) { _setupError('Unable toSave code, check the connection and try again'); _setupPad.reset(); return; }
+  catch (e) { _setupError('Couldn’t save the code. Check your connection and try again'); _setupPad.reset(); return; }
   closePinModal(); updatePinUI(); markPinActive();
   showToast('App lock is activated✓', 'success');
 }
@@ -8533,7 +8452,7 @@ function handlePinAction() { if (_setupPad) _setupPad.press('ok'); }
 function removePinFlow() {
   openConfirm('remove App lock?', 'The application will open without a code on all your devices.', async () => {
     try { await clearPinEverywhere(); } catch (e) { showToast('I could not remove the lock', 'error'); return; }
-    updatePinUI(); closePinModal(); showToast('DoneRemove the lock', 'info');
+    updatePinUI(); closePinModal(); showToast('Lock removed', 'info');
   });
 }
 
@@ -8589,7 +8508,7 @@ function showMobileInstallModal() {
     btn.hidden = !hasPrompt;
     btn.innerHTML = `<i class="fa-solid fa-download"></i> <span>Install on${p.android ? 'Mobile' : 'Computer'} now</span>`;
   });
-  set('insLater', e => { e.textContent = (p.ios || (!hasPrompt)) ? 'Okay,I understand' : 'Not now'; });
+  set('insLater', e => { e.textContent = (p.ios || (!hasPrompt)) ? 'OK, got it' : 'Not now'; });
   modal.classList.remove('hidden'); modal.classList.add('flex');
   requestAnimationFrame(() => modal.classList.add('open'));
 }
@@ -8604,7 +8523,7 @@ async function triggerMobileAppInstall() {
     await deferredInstallPrompt.prompt();
     const choice = await deferredInstallPrompt.userChoice;
     if (choice.outcome === 'accepted') { localStorage.setItem(INSTALL_DONE_KEY, '1'); showToast('My neighborInstall the application 🎉', 'success'); }
-    else showToast('You can install it at any timeSettings', 'info');
+    else showToast('You can install it any time from Settings', 'info');
   } catch (err) { console.warn('install prompt error', err); }
   deferredInstallPrompt = null;
   dismissMobileInstall();
@@ -8621,7 +8540,7 @@ function initInstallPrompt() {
     deferredInstallPrompt = null;
     localStorage.setItem(INSTALL_DONE_KEY, '1');
     dismissMobileInstall();
-    showToast('It was completedInstall the application Successfully🎉', 'success');
+    showToast('App installed successfully 🎉', 'success');
   });
   if (isAppStandalone()) {
     document.body.classList.add('pwa-standalone');
@@ -8768,7 +8687,7 @@ function saveClientPhoneFromModal(andSend) {
   if (!setClientPhone(_cpName, raw)) { err.textContent = 'Enter a valid number (example: 01012345678)'; err.hidden = false; return; }
   const cb = _cpCallback;
   closeClientPhoneModal(); refreshClientViews();
-  showToast('It was completedSave numberClient ✓', 'success');
+  showToast('Client number saved ✓', 'success');
   if (andSend && cb) setTimeout(cb, 200);
 }
 document.addEventListener('keydown', e => {
@@ -8790,11 +8709,11 @@ function _fmtDueAr(dateStr) { try { return new Date(dateStr + 'T12:00:00').toLoc
 function buildDebtReminderText(d) {
   const i = _debtInfo(d);
   const name = d.client || 'you';
-  const lines = [`Peace be upon you${name} 🌸`];
-  if (i.overdue) lines.push(`We will inform you of the date of payment of the due past due date${_fmtDueAr(d.dueDate)}.`);
-  else lines.push('A friendly reminder about what’s dueNext:');
-  lines.push('', `📌 ${d.notes || d.category || 'service'}`, `📅 dated${_fmtDueAr(d.date)}`);
-  if (i.paid > 0) lines.push(`💵 I shoot:${money(i.paid)} EGP from${money(i.total)} EGP`);
+  const lines = [`Hello ${name} 🌸`];
+  if (i.overdue) lines.push(`A friendly reminder that your payment was due on ${_fmtDueAr(d.dueDate)}.`);
+  else lines.push('A friendly reminder about the following amount due:');
+  lines.push('', `📌 ${d.notes || d.category || 'service'}`, `📅 dated ${_fmtDueAr(d.date)}`);
+  if (i.paid > 0) lines.push(`💵 Paid: ${money(i.paid)} EGP of ${money(i.total)} EGP`);
   lines.push(`💰 *residual: ${money(i.rem)} EGP*`);
   if (!i.overdue && d.dueDate) lines.push(`⏰ Payment deadline: ${_fmtDueAr(d.dueDate)}`);
   lines.push('', 'If you have already paid, ignore the message🙏If you have any questions, I am at your disposal.', `— ${_shopSignature()}`);
@@ -8803,7 +8722,7 @@ function buildDebtReminderText(d) {
 function sendDebtReminder(debtId) {
   const d = transactions.find(t => t.id === debtId);
   if (!d) return;
-  if (!d.client || !d.client.trim()) { showToast('WriteCustomer name In religionOrl (edit←  Customer name)', 'error'); return; }
+  if (!d.client || !d.client.trim()) { showToast('Enter the customer’s name on the first debt (Edit → Customer name)', 'error'); return; }
   const phone = getClientPhone(d.client);
   if (!phone) { askClientPhone(d.client, () => sendDebtReminder(debtId)); return; }
   openWhatsAppTo(phone, buildDebtReminderText(d));
@@ -8813,12 +8732,12 @@ function remindClient(name) {
   if (!phone) { askClientPhone(name, () => remindClient(name)); return; }
   const pending = getActiveTransactions().filter(t => t.type === 'debt_receivable' && t.client && _ckey(t.client) === _ckey(name) && t.status !== 'paid')
     .map(t => ({ t, i: _debtInfo(t) })).filter(x => x.i.rem > 0);
-  if (!pending.length) { openWhatsAppTo(phone, `Peace be upon you${name} 🌸\nHow are you?${_shopSignature()}`); return; }
+  if (!pending.length) { openWhatsAppTo(phone, `Hello ${name} 🌸\nHope you’re well. ${_shopSignature()}`); return; }
   const total = pending.reduce((s, x) => s + x.i.rem, 0);
-  const lines = [`Peace be upon you${name} 🌸`, 'A friendly reminder of the following dues:', ''];
-  pending.slice(0, 5).forEach(x => lines.push(`• ${x.t.notes || x.t.category || 'service'} (${x.t.date}): ${money(x.i.rem)}EGP${x.i.overdue ?' ⚠️ late' : ''}`));
-  if (pending.length > 5) lines.push(`… and${pending.length - 5} OperationsOther`);
-  lines.push('', `💰 *Total remaining:   ${money(total)}EGP*`,   '', 'If you have already paid, ignore the message🙏', `— ${_shopSignature()}`);
+  const lines = [`Hello ${name} 🌸`, 'A friendly reminder of the following amounts due:', ''];
+  pending.slice(0, 5).forEach(x => lines.push(`• ${x.t.notes || x.t.category || 'service'} (${x.t.date}): ${money(x.i.rem)} EGP${x.i.overdue ? ' ⚠️ overdue' : ''}`));
+  if (pending.length > 5) lines.push(`… and ${pending.length - 5} more`);
+  lines.push('', `💰 *Total remaining: ${money(total)} EGP*`,   '', 'If you have already paid, ignore the message🙏', `— ${_shopSignature()}`);
   openWhatsAppTo(phone, lines.join('\n'));
 }
 
@@ -8933,8 +8852,8 @@ async function drawDebtCardCanvas(d, canvas) {
   const W = 900, PAD = 40, CX = 40, CW = W - 80;
   const rows = [['Service /Description', d.notes || d.category || '—'], ['dateTransaction', _fmtDueAr(d.date)]];
   if (d.dueDate) rows.push(['Payment deadline', _fmtDueAr(d.dueDate)]);
-  rows.push(['Total amount', `${money(i.total)}EGP`]);  
-  if (i.paid > 0) rows.push(['Settled', `${money(i.paid)}EGP`]);  
+  rows.push(['Total amount', `${money(i.total)} EGP`]);  
+  if (i.paid > 0) rows.push(['Settled', `${money(i.paid)} EGP`]);  
   const phone = getClientPhone(d.client);
   const rcptH = receipt ? 230 : 0;
   const cardTop = 175, innerTop = cardTop + 40;
@@ -8969,8 +8888,8 @@ async function drawDebtCardCanvas(d, canvas) {
   ctx.textAlign = 'right'; ctx.fillStyle = '#0f172a'; ctx.font = F(900, 34); ctx.fillText(_fit(ctx, d.client || 'Client', 430), ax - 54, y + 36);
   ctx.font = F(700, 20); ctx.fillStyle = '#64748b'; ctx.fillText(phone ? '📞 ' + formatPhoneDisplay(phone) : (d.category || 'Dues'), ax - 54, y + 70);
   // Status
-  const st = i.isPaid ? ['Payment made✓', '#059669', '#d1fae5'] : i.overdue ? [`Late${Math.abs(i.dueDiff)}day`,'#be123c', '#ffe4e6']
-    : (i.dueDiff !== null ? (i.dueDiff === 0 ? ['He deservestoday', '#b45309', '#fef3c7'] : [` is due within${i.dueDiff}day`,'#b45309', '#fef3c7']) : ['Payable', '#475569', '#e2e8f0']);
+  const st = i.isPaid ? ['Paid ✓', '#059669', '#d1fae5'] : i.overdue ? [`Overdue by ${Math.abs(i.dueDiff)} d`,'#be123c', '#ffe4e6']
+    : (i.dueDiff !== null ? (i.dueDiff === 0 ? ['Due today', '#b45309', '#fef3c7'] : [`Due in ${i.dueDiff} d`,'#b45309', '#fef3c7']) : ['Payment due', '#475569', '#e2e8f0']);
   ctx.font = F(800, 22); const pw = ctx.measureText(st[0]).width + 44;
   ctx.fillStyle = st[2]; _rr(ctx, CX + 36, y + 22, pw, 52, 26); ctx.fill();
   ctx.fillStyle = st[1]; ctx.textAlign = 'center'; ctx.fillText(st[0], CX + 36 + pw / 2, y + 57);
@@ -8988,7 +8907,7 @@ async function drawDebtCardCanvas(d, canvas) {
   const bx = CX + 60, bw = CW - 120;
   ctx.fillStyle = '#e2e8f0'; _rr(ctx, bx, y, bw, 20, 10); ctx.fill();
   if (pct > 0) { const bg2 = ctx.createLinearGradient(bx, 0, bx + bw, 0); bg2.addColorStop(0, '#10b981'); bg2.addColorStop(1, '#34d399'); ctx.fillStyle = bg2; _rr(ctx, bx, y, Math.max(20, bw * pct / 100), 20, 10); ctx.fill(); }
-  ctx.font = F(700, 20); ctx.fillStyle = '#64748b'; ctx.textAlign = 'right'; ctx.fillText(`Paid${money(i.paid)}Who   ${money(i.total)}EGP`, bx + bw, y + 52);
+  ctx.font = F(700, 20); ctx.fillStyle = '#64748b'; ctx.textAlign = 'right'; ctx.fillText(`Paid ${money(i.paid)} of ${money(i.total)} EGP`, bx + bw, y + 52);
   ctx.textAlign = 'left'; ctx.fillStyle = '#059669'; ctx.font = F(900, 22); ctx.fillText(`${pct}%`, bx, y + 52);
   y += 90;
 
@@ -9007,7 +8926,7 @@ async function drawDebtCardCanvas(d, canvas) {
   }
   // conclusion
   y += 40; ctx.textAlign = 'center'; ctx.font = F(700, 22); ctx.fillStyle = '#475569';
-  ctx.fillText('Please kindly make payment as soon as possible', W / 2, y); ctx.font = F(800, 22); ctx.fillStyle = '#ea580c'; ctx.fillText('Thank you Hassan TGeneralYou are with us🤍', W / 2, y + 40);
+  ctx.fillText('Please kindly make payment as soon as possible', W / 2, y); ctx.font = F(800, 22); ctx.fillStyle = '#ea580c'; ctx.fillText('Thank you for dealing with us 🤍', W / 2, y + 40);
   ctx.font = F(800, 18); ctx.fillStyle = 'rgba(71,85,105,.7)'; ctx.fillText('a7sbly | a7sbly', W / 2, H - 38);
   return canvas;
 }
@@ -9015,7 +8934,7 @@ async function openDebtCardModal(debtId) {
   const debt = transactions.find(t => t.id === debtId);
   if (!debt) return;
   currentCardDebt = debt;
-  showToast('Design in progressClaim card...', 'info');
+  showToast('Designing the payment reminder card...', 'info');
   const canvas = document.getElementById('debtCardCanvas');
   try { await drawDebtCardCanvas(debt, canvas); }
   catch (e) { console.warn(e); _drawFallbackDebtCard(debt, canvas); showToast('تم عرض البطاقة بصورة بسيطة', 'info'); }
@@ -9038,12 +8957,12 @@ async function shareDebtCardImage() {
   if (!blob) return;
   const file = new File([blob], `Claim_${d.client || 'Client'}.png`, { type: 'image/png' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Claim card', text: buildDebtReminderText(d) }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Payment reminder card', text: buildDebtReminderText(d) }); return; }
   } catch (err) { if (err && err.name === 'AbortError') return; }
   let copied = false;
   try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } } catch (e) {}
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-  showToast(copied ? 'TheImage andSaveHa— Paste it into WhatsApp' : 'It was completedSave theImage — Attach it to WhatsApp', 'success');
+  showToast(copied ? 'Image copied and saved — paste it into WhatsApp' : 'Image saved — attach it in WhatsApp', 'success');
 }
 
 /* ---------- Number field on a formTransaction + Bar number on the account statement ----------*/
@@ -9069,7 +8988,7 @@ async function shareDebtCardImage() {
     try {
       const m = document.getElementById('transactionModal');
       if (name && raw && m && m.classList.contains('hidden')) {
-        if (!setClientPhone(name, raw)) showToast('atSaveTTransaction — But a numberClient Not true, so we ignored it', 'info');
+        if (!setClientPhone(name, raw)) showToast('Transaction saved — but the client’s number is invalid, so we ignored it', 'info');
       }
     } catch (err) { console.warn(err); }
     return r;
@@ -9083,8 +9002,8 @@ async function shareDebtCardImage() {
       bar.replaceChildren();
       const info = document.createElement('div'); info.className = 'cl-pb-i';
       info.innerHTML = `<i class="fa-brands fa-whatsapp"></i><span></span>`;
-      info.querySelector('span').textContent = phone ? formatPhoneDisplay(phone) : 'There is no WhatsApp number forClient';
-      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'cl-pb-b'; edit.innerHTML = phone ? '<i class="fa-solid fa-pen"></i> amendment' : '<i class="fa-solid fa-plus"></i> Add number';
+      info.querySelector('span').textContent = phone ? formatPhoneDisplay(phone) : 'No WhatsApp number for this client';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'cl-pb-b'; edit.innerHTML = phone ? '<i class="fa-solid fa-pen"></i> Edit' : '<i class="fa-solid fa-plus"></i> Add number';
       edit.addEventListener('click', () => askClientPhone(clientName, null));
       bar.append(info, edit);
       if (phone) { const wa = document.createElement('button'); wa.type = 'button'; wa.className = 'cl-pb-b wa'; wa.innerHTML = '<i class="fa-brands fa-whatsapp"></i> reminder'; wa.addEventListener('click', () => remindClient(clientName)); bar.appendChild(wa); }
@@ -9108,7 +9027,7 @@ let _googleFails = 0, _googleAttempt = 0;
 function showAltLogin(show) { const b = document.getElementById('loginAltBtn'); if (b) b.hidden = !show; }
 function _afterGoogleSuccess() {
   localStorage.removeItem(GUEST_SESSION_KEY);
-  showAuthLoading('My neighborLogin...');
+  showAuthLoading('Signing in...');
   setTimeout(() => {   // If the account processor does not respond, we will return the login page instead of a blank screen
     if (document.body.classList.contains('auth-pending') && !currentUser) { hideAuthLoading(); showLoginWall(); showLoginError('Account processing was delayed. Try again.'); showAltLogin(true); }
   }, 15000);
@@ -9179,7 +9098,7 @@ async function loginWithGoogleRedirect() {
   catch (e) {
     window._googleBusy = false; setGoogleBusy(false);
     hideAuthLoading(); showLoginWall(); showAltLogin(true);
-    showLoginError(_loginErrorText(e && e.code) || 'Unable to startLogin');
+    showLoginError(_loginErrorText(e && e.code) || 'Couldn’t start sign-in');
   }
 }
 
