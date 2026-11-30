@@ -1469,7 +1469,7 @@ function applySignedOutState() {
    - بتتخطى أي عنصر مش ظاهر على الجهاز الحالي (موبايل أو كمبيوتر)
    - بتظهر مرة واحدة على الجهاز، وممكن تتعاد من الملف الشخصي
    ========================================================= */
-const TOUR_DONE_KEY = 'a7sbly_tour_done_v6';
+const TOUR_DONE_KEY = 'a7sbly_tour_done_v7';
 let _tourDriver = null;
 let _tourTimer = null;
 let _tourKeyHandler = null;
@@ -1508,13 +1508,13 @@ function _tourBlocked() {
 function scheduleAppTour(delay = 800, force = false) {
   if (!force && localStorage.getItem(TOUR_DONE_KEY)) return;
   clearTimeout(_tourTimer);
-  const deadline = Date.now() + 90000;
+  const deadline = Date.now() + 30 * 60 * 1000;   // نستنى لحد 30 دقيقة (اختيار الوضع/الدخول ممكن ياخدوا وقت)
   const tick = () => {
     if (!currentUser || _tourDriver) return;
     const im = document.getElementById('mobileInstallModal');
     if (im && !im.classList.contains('hidden') && typeof dismissMobileInstall === 'function') dismissMobileInstall();
     if (_tourBlocked()) {
-      if (Date.now() < deadline) _tourTimer = setTimeout(tick, 700);
+      if (Date.now() < deadline) _tourTimer = setTimeout(tick, 1000);
       return;
     }
     startAppTour({ force });
@@ -1828,6 +1828,7 @@ auth.onAuthStateChanged(async user => {
     loadAllLocal();
     refreshAll();
     navigateSegmented('home');
+    scheduleAppTour(2500);   // مش بنستنى السحابة: لو التحميل اتأخر أو فشل الجولة تفضل تظهر
 
     setSyncStatusUI('syncing');
     subscribeToUserDoc(user.uid);
@@ -1841,11 +1842,8 @@ auth.onAuthStateChanged(async user => {
       else { hidePinLock(); if (getPin()) markPinActive(); }
       
       // تشغيل التوتوريال بعد ما كل حاجة تحمل
-      maybeOfferGuestImport();
-      maybeShowTeamInvites();
       scheduleAppTour(1500);
-      scheduleBackupCheck();
-      scheduleLibPrefetch();
+      [maybeOfferGuestImport, maybeShowTeamInvites, scheduleBackupCheck, scheduleLibPrefetch].forEach(fn => { try { fn(); } catch (e) { console.warn(e); } });   // خطأ في واحدة مايوقفش الباقي
     });
   } else {
     try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
@@ -9024,13 +9022,27 @@ let _googleFails = 0, _googleAttempt = 0;
     return r;
   };
 })();
+window.addEventListener('pageshow', e => {   // رجوع بزر Back من صفحة جوجل: ماينفعش نفضل على شاشة التحميل
+  if (e.persisted && !currentUser && document.body.classList.contains('auth-pending')) {
+    window._googleBusy = false; setGoogleBusy(false); hideAuthLoading(); showLoginWall();
+  }
+});
 function showAltLogin(show) { const b = document.getElementById('loginAltBtn'); if (b) b.hidden = !show; }
 function _afterGoogleSuccess() {
-  localStorage.removeItem(GUEST_SESSION_KEY);
+  try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+  // مهم: Firebase بينادي onAuthStateChanged *قبل* ما promise الدخول يرجع، فالحساب غالباً بيكون اتجهّز خلاص.
+  // لو أظهرنا شاشة التحميل دلوقتي مفيش حدث تاني هيخفيها وتعلق لحد الريفرش.
+  if (currentUser) { hideAuthLoading(); return; }
   showAuthLoading('جاري تسجيل الدخول...');
-  setTimeout(() => {   // لو معالج الحساب ماردش، نرجّع صفحة الدخول بدل شاشة فاضية
-    if (document.body.classList.contains('auth-pending') && !currentUser) { hideAuthLoading(); showLoginWall(); showLoginError('اتأخر تجهيز الحساب. جرّب تاني.'); showAltLogin(true); }
-  }, 15000);
+  let tries = 0;
+  const iv = setInterval(() => {   // نستنى معالج الحساب لحد 15 ثانية، وأول ما يتجهّز نخفي التحميل
+    tries++;
+    if (currentUser) { clearInterval(iv); hideAuthLoading(); return; }
+    if (tries >= 50) {
+      clearInterval(iv);
+      if (!currentUser) { hideAuthLoading(); showLoginWall(); showLoginError('اتأخر تجهيز الحساب. جرّب تاني.'); showAltLogin(true); }
+    }
+  }, 300);
 }
 async function loginWithGoogle(forcePopup) {
   const now = Date.now();
