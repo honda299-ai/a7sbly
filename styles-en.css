@@ -2371,3 +2371,7 @@ body .team-home[hidden] { display: none !important; }
   font-size: 13.5px !important; font-weight: 800 !important; text-decoration: none !important;
 }
 .a7-tour .driver-popover-title { overflow-wrap: anywhere; }
+
+/* v20.11.4 — زر جوجل الرسمي (GIS) */
+.lg-gis { display: flex; justify-content: center; width: 100%; min-height: 44px; color-scheme: light; }
+.lg-gis[hidden] { display: none; }
