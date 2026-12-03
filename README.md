@@ -17,7 +17,7 @@
 
 ## قبل النشر على الإنترنت
 1. غيّر `firebaseConfig` في `app-ar.js` و`app-en.js` إلى مشروعك.
-2. في Firebase Console ← Authentication ← Settings ← **Authorized domains** ضيف دومين موقعك (مثلاً `hondagsm.online`). من غيره تسجيل الدخول بجوجل هيفشل.
+2. في Firebase Console ← Authentication ← Settings ← **Authorized domains** ضيف دومين موقعك (مثلاً `a7sbly.com`). من غيره تسجيل الدخول بجوجل هيفشل.
 3. غيّر `SUPER_ADMIN_EMAILS` في الملفين وفي `firestore.rules` إلى بريدك.
 4. انشر القواعد: `firebase deploy --only firestore:rules,storage,database`
 
@@ -26,12 +26,3 @@
 
 ## أمان
 ما ترفعش ملف التوقيع `*.jks` على GitHub. موجود في `.gitignore`. شوف `SECURITY.md`.
-
-## إصلاح «تسجيل الدخول بيرجّعني لنفس الشاشة» (v20.11.4)
-السبب: `authDomain` = `a7sble.firebaseapp.com` غير دومين الموقع (`a7sbly.com`)، فالمتصفحات الحديثة (وبالأخص التطبيق المثبّت PWA/APK) بتعزل التخزين بين الدومينين وجلسة الدخول ما بترجعش.
-الحل: الدخول بـ Google Identity Services من نفس الدومين، ثم `signInWithCredential`. خطوات التفعيل (مرة واحدة):
-1. Firebase Console ← Authentication ← Sign-in method ← Google ← *Web SDK configuration* ← انسخ **Web client ID**.
-2. الصقه في `GOOGLE_WEB_CLIENT_ID` في `app-ar.js` و`app-en.js`.
-3. Google Cloud Console ← APIs & Services ← Credentials ← الـ OAuth Web client ده ← **Authorized JavaScript origins** ← ضيف `https://a7sbly.com` (و`https://www.a7sbly.com` لو بتستخدمه) ← Save (ممكن ياخد دقايق).
-4. ارفع الملفات، وافتح الموقع مرة وحدّث الصفحة (أو امسح بيانات الموقع) عشان الـ Service Worker الجديد يتفعّل.
-لو `GOOGLE_WEB_CLIENT_ID` فاضي، الكود بيشتغل بالطريقة القديمة.

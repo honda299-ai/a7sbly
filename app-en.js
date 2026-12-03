@@ -8222,7 +8222,6 @@ async function handleRedirectResult() {
   window.showLoginWall = function () {
     const r = orig.apply(this, arguments);
     window._googleBusy = false; setGoogleBusy(false); clearLoginError();
-    try { _setupGisButton(); } catch (e) {}
     const ib = document.getElementById('loginInstallBtn'); if (ib) ib.hidden = isAppStandalone();
     return r;
   };
@@ -9045,79 +9044,6 @@ function _afterGoogleSuccess() {
     }
   }, 300);
 }
-/* =========================================================
-   Google Identity Services — دخول من نفس دومين الموقع (v20.11.4)
-   السبب: signInWithRedirect/Popup بيعدّوا على authDomain (a7sble.firebaseapp.com) المختلف عن
-   دومين الموقع، والمتصفحات الحديثة بتعزل التخزين بين الدومينين → الجلسة ما بترجعش وتلاقي نفسك
-   على شاشة الدخول تاني (وبالأخص في التطبيق المثبّت). هنا بناخد توكن جوجل مباشرة ونسجّل بيه في Firebase.
-   لازم تلصق الـ Web Client ID هنا (شوف README). لو فاضي بيشتغل الكود القديم زي ما هو.
-   ========================================================= */
-const GOOGLE_WEB_CLIENT_ID = '66680366908-02r68ed4d1cvmm4ln073p97q9g7po5pb.apps.googleusercontent.com';   // مثال: 66680366908-xxxxxxxx.apps.googleusercontent.com
-const _GIS_T = { welcome: 'Welcome, %s 👋', friend: 'friend', fail: 'Sign-in failed', locale: 'en' };
-let _gisLoading = null;
-function _loadGIS() {
-  if (window.google && google.accounts && google.accounts.id) return Promise.resolve(true);
-  if (_gisLoading) return _gisLoading;
-  _gisLoading = new Promise(resolve => {
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true; s.defer = true;
-    s.onload = () => resolve(!!(window.google && google.accounts && google.accounts.id));
-    s.onerror = () => { _gisLoading = null; resolve(false); };
-    document.head.appendChild(s);
-  });
-  return _gisLoading;
-}
-async function _onGisCredential(resp) {
-  if (!resp || !resp.credential) return;
-  window._lastGoogleMethod = 'gis';
-  window._googleBusy = true; window._googleStartedAt = Date.now(); setGoogleBusy(true); clearLoginError();
-  try {
-    const cred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
-    const result = await auth.signInWithCredential(cred);
-    _afterGoogleSuccess();
-    showToast(_GIS_T.welcome.replace('%s', (result.user && result.user.displayName) || _GIS_T.friend), 'success');
-  } catch (error) {
-    const code = error && error.code;
-    showAltLogin(true);
-    showLoginError(_loginErrorText(code) || (_GIS_T.fail + (code ? ` (${code})` : '')));
-  } finally {
-    window._googleBusy = false; setGoogleBusy(false);
-  }
-}
-async function _setupGisButton() {
-  if (!GOOGLE_WEB_CLIENT_ID) return false;
-  const host = document.getElementById('gisBtnHost');
-  const btn = document.getElementById('googleLoginBtn');
-  if (!host || !btn) return false;
-  const ok = await _loadGIS();
-  if (!ok) return false;   // المكتبة ما اتحمّلتش (نت/حاجب إعلانات): نسيب الزر القديم
-  try {
-    if (!window._gisInit) {
-      google.accounts.id.initialize({
-        client_id: GOOGLE_WEB_CLIENT_ID,
-        callback: _onGisCredential,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        itp_support: true,
-        use_fedcm_for_prompt: true,
-        use_fedcm_for_button: true
-      });
-      window._gisInit = true;
-    }
-    host.innerHTML = '';
-    const w = Math.max(200, Math.min(400, Math.round((host.parentElement && host.parentElement.clientWidth) || 320)));
-    google.accounts.id.renderButton(host, {
-      type: 'standard', theme: 'filled_white', size: 'large', shape: 'pill',
-      text: 'signin_with', logo_alignment: 'left', width: w, locale: _GIS_T.locale
-    });
-    host.hidden = false;
-    btn.style.display = 'none';
-    showAltLogin(true);   // الطريقة القديمة تفضل متاحة كبديل
-    return true;
-  } catch (e) { console.warn('GIS setup failed', e); return false; }
-}
-
 async function loginWithGoogle(forcePopup) {
   const now = Date.now();
   if (window._googleBusy && now - (window._googleStartedAt || 0) < 1500) return;   // منع الضغط المزدوج السريع
