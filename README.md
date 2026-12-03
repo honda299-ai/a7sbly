@@ -46,56 +46,6 @@
 
 ---
 
-## 🚀 طريقة التشغيل وتجهيز البيئة (Setup)
-
-المشروع يعتمد بالكامل على الواجهة الأمامية وFirebase، لذا لا يحتاج إلى سيرفر خلفي (Node.js/PHP) للعمل.
-
-### 1. إعداد مشروع Firebase
-1. قم بإنشاء مشروع جديد على [Firebase Console](https://console.firebase.google.com/).
-2. فعّل خدمات: **Firestore Database**, **Authentication (Google Provider)**, **Storage**.
-3. قم بتطبيق قواعد الأمان المرفقة في المشروع:
-   * `firestore.rules` لـ Firestore.
-   * `storage.rules` لـ Storage.
-   * `database.rules.json` لـ Realtime DB (إن وجدت).
-
-### 2. ربط التطبيق
-افتح ملفي `app-ar.js` و `app-en.js`، وابحث عن كائن `firebaseConfig`، ثم استبدله ببيانات مشروعك من Firebase:
-```javascript
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-```
-
-### 3. إعداد صلاحيات المدير (Super Admin)
-في نفس الملفات (`app-ar.js` و `app-en.js`) وكذلك في ملف `firestore.rules`، قم بتغيير البريد الإلكتروني الخاص بك لتكون المدير العام للنظام:
-```javascript
-const SUPER_ADMIN_EMAILS = ['your.email@gmail.com'];
-```
-
-### 4. التشغيل المحلي (Local Development)
-يمكنك استخدام أي سيرفر محلي بسيط لتشغيل المشروع:
-* باستخدام Python: `python -m http.server 8000`
-* باستخدام VS Code: استخدم إضافة `Live Server`.
-* أو قم برفع الملفات مباشرة إلى أي استضافة تدعم المواقع الثابتة (مثل GitHub Pages أو Hostinger).
-
----
-
-## 📂 هيكلة المشروع (Project Structure)
-* `index-ar.html` / `index-en.html`: الواجهات الرئيسية (العربية والإنجليزية).
-* `app-ar.js` / `app-en.js`: الكود البرمجي الأساسي للتعامل مع العمليات والـ Firebase.
-* `styles-ar.css` / `styles-en.css`: التنسيقات المخصصة وتعديلات القوالب.
-* `tailwind-*.css`: ملفات Tailwind المجمعة لتنسيق الواجهة.
-* `service-worker.js`: محرك الـ PWA للعمل دون اتصال بالإنترنت والمزامنة بالخلفية.
-* `manifest-ar.json` / `manifest-en.json`: تعريف التطبيق للأجهزة المحمولة ومتصفحات الويب.
-* `ads.js`: ملف مخصص لإدارة إعلانات Google AdSense والتحكم في ظهورها للمستخدمين (خطة مجانية/مدفوعة).
-
----
-
 <div align="center">
   <p>صُنع بكل 🧡 بواسطة <b>Honda</b></p>
 </div>
