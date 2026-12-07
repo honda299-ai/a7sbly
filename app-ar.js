@@ -1807,7 +1807,7 @@ function _runAppTour(driverFactory) {
   go(0, 1);
 }
 
-auth.onAuthStateChanged(async user => {
+async function a7OnAuthState(user) {
   if (typeof admViewActive === 'function' && admViewActive()) admExitViewAs({ silent: true });
   // الكود القديم لـ auth
   if (window.isPortalModeActive || new URLSearchParams(window.location.search).has('client')) return;
@@ -1820,7 +1820,20 @@ auth.onAuthStateChanged(async user => {
   const userProfile = document.getElementById('userProfile');
 
   if (user) {
+    if (window._a7OfflineBoot && currentUser && currentUser.uid === user.uid && typeof user.getIdToken === 'function') {
+      // Firebase Auth finished initialising after we already opened offline with the cached account
+      window._a7OfflineBoot = false;
+      currentUser = user;
+      try { localStorage.setItem('a7sbly_last_user_v1', JSON.stringify({ uid: user.uid, email: user.email || null, displayName: user.displayName || '', photoURL: user.photoURL || null, phoneNumber: user.phoneNumber || null })); } catch (e) {}
+      window._a7NeedsLoad = true; _pendingOfflineSync = true;
+      try { subscribeToUserDoc(user.uid); } catch (e) {}
+      loadUserRole(user.uid).then(() => { applyRoleUI(); }).catch(() => {});
+      resolveWorkspace(user).then(() => applyTeamUI()).catch(() => {});
+      a7ResyncIfNeeded();
+      return;
+    }
     currentUser = user;
+    if (typeof user.getIdToken === 'function') { try { localStorage.setItem('a7sbly_last_user_v1', JSON.stringify({ uid: user.uid, email: user.email || null, displayName: user.displayName || '', photoURL: user.photoURL || null, phoneNumber: user.phoneNumber || null })); } catch (e) {} }
     window._a7NeedsLoad = false;
     localStorage.removeItem(GUEST_SESSION_KEY);
     handleUserSwitch(user.uid);
@@ -1873,9 +1886,11 @@ auth.onAuthStateChanged(async user => {
     });
   } else {
     try { localStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem('a7sbly_last_user_v1'); } catch (e) {}
     applySignedOutState();
   }
-});
+}
+auth.onAuthStateChanged(a7OnAuthState);
 
 
 function logout() {
@@ -9246,4 +9261,17 @@ setInterval(a7ResyncIfNeeded, 20000);
     fromPop = true;
     try { window.navigateSegmented('home'); } finally { fromPop = false; }
   });
+})();
+
+/* ---------- v20.12.1: فتح التطبيق أوفلاين بآخر حساب (Firebase Auth بيعلّق أوفلاين) ---------- */
+(function a7OfflineBootGuard() {
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('a7sbly_last_user_v1') || 'null'); } catch (e) {}
+  if (!cached || !cached.uid || window.isPortalModeActive) return;
+  const boot = () => {
+    if (authResolved || window._a7OfflineBoot) return;
+    window._a7OfflineBoot = true;
+    a7OnAuthState(Object.assign({ isAnonymous: false, emailVerified: true, providerData: [{ providerId: 'google.com' }] }, cached));
+  };
+  setTimeout(boot, navigator.onLine === false ? 300 : 4500);
 })();

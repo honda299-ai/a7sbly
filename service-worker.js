@@ -3,7 +3,7 @@
    PWA Engine + Offline Precache + Push Notifications
    ========================================================= */
 
-const VERSION = '20.12.0-offline-sync';
+const VERSION = '20.12.1-offline-boot';
 const CACHE_VERSION = `a7sbly-bilingual-v${VERSION}`;
 const RUNTIME_CACHE = `a7sbly-bilingual-runtime-v${VERSION}`;
 
