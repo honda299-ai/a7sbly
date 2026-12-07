@@ -3,7 +3,7 @@
    PWA Engine + Offline Precache + Push Notifications
    ========================================================= */
 
-const VERSION = '20.11.3-login-tour-hotfix';
+const VERSION = '20.12.0-offline-sync';
 const CACHE_VERSION = `a7sbly-bilingual-v${VERSION}`;
 const RUNTIME_CACHE = `a7sbly-bilingual-runtime-v${VERSION}`;
 
@@ -36,6 +36,45 @@ const OPTIONAL_ASSETS = [
   './icon-maskable-512.png'
 ];
 
+// Third-party files the app needs at startup. They are fetched in CORS mode at
+// install time so the app opens offline even if the user never loaded it twice.
+const THIRD_PARTY_PRECACHE = [
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js',
+  'https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-solid-900.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-regular-400.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-brands-400.woff2',
+  'https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js',
+  'https://www.gstatic.com/firebasejs/10.9.0/firebase-storage-compat.js',
+  // export tools (PDF / Excel)
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'
+];
+const GOOGLE_FONT_CSS = [
+  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap'
+];
+
+async function precacheCors(cache, url) {
+  const res = await fetch(new Request(url, { mode: 'cors', credentials: 'omit' }));
+  if (!res.ok) throw new Error('precache failed: ' + url);
+  await cache.put(url, res);
+  return res;
+}
+async function precacheGoogleFonts(cache) {
+  for (const cssUrl of GOOGLE_FONT_CSS) {
+    try {
+      const res = await precacheCors(cache, cssUrl);
+      const css = await res.clone().text();
+      const urls = [...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com[^)]+)\)/g)].map((m) => m[1]);
+      await Promise.allSettled(urls.map((u) => precacheCors(cache, u)));
+    } catch (e) { /* optional */ }
+  }
+}
+
 // Third-party static libraries that are safe to cache for offline use
 const CACHEABLE_CDN = [
   'cdn.jsdelivr.net',
@@ -53,6 +92,10 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_VERSION);
     await cache.addAll(CORE_ASSETS);
     await Promise.allSettled(OPTIONAL_ASSETS.map((u) => cache.add(u)));
+    // CDN libraries: never block install if a CDN is unreachable
+    const rt = await caches.open(RUNTIME_CACHE);
+    await Promise.allSettled(THIRD_PARTY_PRECACHE.map((u) => precacheCors(rt, u).catch(() => precacheCors(rt, u))));
+    await precacheGoogleFonts(rt);
   })());
 });
 
@@ -69,19 +112,40 @@ self.addEventListener('activate', (event) => {
 });
 
 /* ---------- Fetch ---------- */
-async function networkFirst(request, cacheName, fallbackUrl) {
+async function networkFirst(request, cacheName, fallbackUrl, timeoutMs) {
   const cache = await caches.open(cacheName);
-  try {
-    const res = await fetch(request);
-    if (res && res.ok) cache.put(request, res.clone());
-    return res;
-  } catch (err) {
+  const fromCache = async () => {
     const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     if (fallbackUrl) {
       const fb = await caches.match(fallbackUrl);
       if (fb) return fb;
     }
+    return null;
+  };
+  const net = fetch(request).then((res) => {
+    if (res && res.ok) cache.put(request, res.clone());
+    return res;
+  });
+  // On a "connected but no internet" network fetch() can hang for a long time:
+  // after timeoutMs we serve the cached page and let the fetch refresh the cache.
+  if (timeoutMs) {
+    const timer = new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs));
+    try {
+      const winner = await Promise.race([net, timer]);
+      if (winner) return winner;
+      const c = await fromCache();
+      if (c) { net.catch(() => {}); return c; }
+      return await net;
+    } catch (err) {
+      const c = await fromCache();
+      if (c) return c;
+      throw err;
+    }
+  }
+  try { return await net; } catch (err) {
+    const c = await fromCache();
+    if (c) return c;
     throw err;
   }
 }
@@ -113,7 +177,7 @@ self.addEventListener('fetch', (event) => {
 
   // HTML pages: network first, offline fallback to the app shell
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, CACHE_VERSION, './index.html'));
+    event.respondWith(networkFirst(request, CACHE_VERSION, './index.html', 3500));
     return;
   }
 

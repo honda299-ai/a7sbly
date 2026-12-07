@@ -46,6 +46,27 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const storage = firebase.storage();
 
+/* ---------- Offline helpers (v20.12) ---------- */
+const A7_EN = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+function a7T(ar, en) { return A7_EN ? en : ar; }
+function a7WithTimeout(p, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'a7/timeout' })), ms);
+    Promise.resolve(p).then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+function a7Fire(p) { try { Promise.resolve(p).catch(() => {}); } catch (e) {} }
+function a7IsNetErr(e) {
+  const c = String((e && e.code) || '');
+  return c === 'a7/timeout' || c.includes('unavailable') || c.includes('deadline') || c.includes('network') || navigator.onLine === false;
+}
+function a7RoleCachePut(uid) {
+  try { localStorage.setItem('a7sbly_role_v1_' + uid, JSON.stringify({ role: userRole, override: currentUserPermissionsOverride || null })); } catch (e) {}
+}
+function a7RoleCacheGet(uid) {
+  try { const c = JSON.parse(localStorage.getItem('a7sbly_role_v1_' + uid) || 'null'); return (c && c.role && ROLES_META[c.role]) ? c : null; } catch (e) { return null; }
+}
+
 /* ---------- Constants ---------- */
 const STORAGE_KEY = 'ehsebli_honda_data_v2';
 const THEME_KEY = 'ehsebli_theme_v2';
@@ -789,7 +810,8 @@ function canAddMoreTransactions() {
 }
 async function loadRolePermissions() {
   try {
-    const doc = await db.collection('config').doc('roles').get();
+    if (navigator.onLine === false) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const doc = await a7WithTimeout(db.collection('config').doc('roles').get(), 6000);
     if (doc.exists && doc.data().permissions) {
       const cloud = doc.data().permissions;
       const merged = JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS));
@@ -865,16 +887,17 @@ async function loadUserRole(uid) {
     if (isSuperAdmin) {
       userRole = 'admin';
       currentUserPermissionsOverride = null;
-      await db.collection('users').doc(uid).set({
+      a7Fire(db.collection('users').doc(uid).set({
         role: 'admin', email: currentUser.email || null,
         displayName: currentUser.displayName || '', isSuperAdmin: true,
         loginMethod: getLoginMethod(),
         lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      }, { merge: true }));
       return;
     }
 
-    const doc = await db.collection('users').doc(uid).get();
+    if (navigator.onLine === false) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+    const doc = await a7WithTimeout(db.collection('users').doc(uid).get(), 8000);
     if (doc.exists && doc.data().disabled === true) {
       showSuspendedScreen(doc.data().disabledReason);
       return;
@@ -883,30 +906,32 @@ async function loadUserRole(uid) {
       userRole = doc.data().role;
       currentUserPermissionsOverride = doc.data().permissionsOverride || null;
       if (userRole === 'admin' && !isSuperAdmin) userRole = 'free';
-      await db.collection('users').doc(uid).set({
+      a7RoleCachePut(uid);
+      a7Fire(db.collection('users').doc(uid).set({
         email: currentUser.email || null,
         phoneNumber: userPhone || null,
         displayName: currentUser.displayName || doc.data().displayName || '',
         loginMethod: getLoginMethod(),
         lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      }, { merge: true }));
     } else {
       userRole = 'free';
       currentUserPermissionsOverride = null;
-      await db.collection('users').doc(uid).set({
+      a7RoleCachePut(uid);
+      a7Fire(db.collection('users').doc(uid).set({
         role: 'free', email: currentUser.email || null,
         phoneNumber: userPhone || null,
         displayName: currentUser.displayName || '',
         loginMethod: getLoginMethod(),
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      }, { merge: true }));
     }
   } catch (error) {
     const userEmail = (currentUser?.email || '').toLowerCase().trim();
-    if (isSuperAdminEmail(userEmail)) { userRole = 'admin'; isSuperAdmin = true; }
-    else userRole = 'free';
     currentUserPermissionsOverride = null;
+    if (isSuperAdminEmail(userEmail)) { userRole = 'admin'; isSuperAdmin = true; }
+    else { const c = a7RoleCacheGet(uid); if (c) { userRole = c.role; currentUserPermissionsOverride = c.override || null; } else userRole = 'free'; }
   }
 }
 
@@ -1796,6 +1821,7 @@ auth.onAuthStateChanged(async user => {
 
   if (user) {
     currentUser = user;
+    window._a7NeedsLoad = false;
     localStorage.removeItem(GUEST_SESSION_KEY);
     handleUserSwitch(user.uid);
     hideLoginWall();
@@ -1937,6 +1963,9 @@ function setSyncStatusUI(state, detail = '') {
   } else if (state === 'guest') {
     footerSync.className = 'text-orange-400 flex items-center gap-1.5 font-black';
     footerSync.innerHTML = `<i class="fa-solid fa-cloud-slash"></i> <span>غير مسجّل — محلي فقط</span>`;
+  } else if (state === 'offline') {
+    footerSync.className = 'text-amber-400 flex items-center gap-1.5 font-black';
+    footerSync.innerHTML = `<i class="fa-solid fa-plane"></i> <span>${a7T('أوفلاين — هتتزامن تلقائياً لما النت يرجع', 'Offline — will sync automatically when back online')}</span>`;
   } else if (state === 'error') {
     footerSync.className = 'text-rose-400 flex items-center gap-1.5 font-black';
     footerSync.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>خطأ في المزامنة: ${escapeHTML(detail)}</span>`;
@@ -1990,7 +2019,7 @@ async function doSyncToCloud() {
         if (op.kind === 'set') batch.set(ref, JSON.parse(op.json));
         else batch.delete(ref);
       });
-      await batch.commit();
+      await a7WithTimeout(batch.commit(), 25000);
       ops.slice(i, i + 400).forEach(op => {
         if (op.kind === 'set') cloudSnapshot.set(op.id, op.json);
         else cloudSnapshot.delete(op.id);
@@ -2014,12 +2043,14 @@ async function doSyncToCloud() {
       if (!teamPerms || teamPerms.inventory !== true) delete userPayload.inventory;
       if (!teamPerms || !(teamPerms.clients === true || teamPerms.debts === true)) delete userPayload.clientPhones;
     }
-    await db.collection('users').doc(uid).set(userPayload, { merge: true });
+    await a7WithTimeout(db.collection('users').doc(uid).set(userPayload, { merge: true }), 15000);
 
     refreshSharedPortals();
+    _pendingOfflineSync = false;
     setSyncStatusUI('synced', currentUser.email || '');
   } catch (error) {
     console.error('Cloud sync error:', error);
+    if (a7IsNetErr(error)) { _pendingOfflineSync = true; setSyncStatusUI('offline'); return; }
     setSyncStatusUI('error', error.code || error.message);
     showToast('فشل المزامنة للسحابة: ' + (error.code || error.message), 'error');
   }
@@ -2027,9 +2058,20 @@ async function doSyncToCloud() {
 
 async function forceSyncToCloud() { return syncToCloud(); }
 
-async function loadCloudData(uid) {
+let _a7LoadPromise = null;
+function loadCloudData(uid) {
+  if (_a7LoadPromise) return _a7LoadPromise;
+  _a7LoadPromise = _a7LoadCloudDataImpl(uid).finally(() => { _a7LoadPromise = null; });
+  return _a7LoadPromise;
+}
+async function _a7LoadCloudDataImpl(uid) {
   if (!isRealCloudUser()) {
     setSyncStatusUI('guest');
+    return;
+  }
+  if (navigator.onLine === false) {
+    window._a7NeedsLoad = true; _pendingOfflineSync = true;
+    setSyncStatusUI('offline'); loadAllLocal(); refreshAll();
     return;
   }
   setSyncStatusUI('syncing');
@@ -2037,11 +2079,11 @@ async function loadCloudData(uid) {
     const userRef = db.collection('users').doc(uid);
     let userDoc = { exists: false, data: () => ({}) };
     try {
-      userDoc = await userRef.get();
+      userDoc = await a7WithTimeout(userRef.get(), 10000);
     } catch (uErr) {
       console.warn('userRef.get warning:', uErr);
     }
-    const txSnap = await txCol(uid).get();
+    const txSnap = await a7WithTimeout(txCol(uid).get(), 15000);
     const cloudTx = [];
     cloudSnapshot.clear();
     txSnap.forEach(d => {
@@ -2144,9 +2186,11 @@ async function loadCloudData(uid) {
       if (needRefresh) refreshAll();
     });
 
-    setSyncStatusUI('synced', currentUser.email || '');
+    window._a7NeedsLoad = false;
+    if (_pendingOfflineSync) setSyncStatusUI('offline'); else setSyncStatusUI('synced', currentUser.email || '');
   } catch (error) {
     console.error('loadCloudData failed:', error);
+    if (a7IsNetErr(error)) { window._a7NeedsLoad = true; _pendingOfflineSync = true; setSyncStatusUI('offline'); loadAllLocal(); refreshAll(); return; }
     const isPerm = String(error.code || '').includes('permission-denied');
     setSyncStatusUI('error', isPerm ? 'يرجى نشر قواعد Firestore Rules في لوحة Firebase' : (error.code || error.message));
     if (isPerm) {
@@ -5764,7 +5808,7 @@ let _pendingOfflineSync = false;
   const orig = window.syncToCloud;
   if (typeof orig !== 'function') return;
   window.syncToCloud = function () {
-    if (navigator.onLine === false && isRealCloudUser()) { _pendingOfflineSync = true; return Promise.resolve(); }
+    if (isRealCloudUser() && (navigator.onLine === false || window._a7NeedsLoad === true)) { _pendingOfflineSync = true; return Promise.resolve(); }
     return orig.apply(this, arguments);
   };
 })();
@@ -5781,9 +5825,8 @@ function updateConnectivityUI(announce) {
   }
   if (announce && !off) {
     if (isRealCloudUser() && _pendingOfflineSync) {
-      _pendingOfflineSync = false;
       showToast('رجع الاتصال — جاري مزامنة تغييراتك ☁️', 'success');
-      syncToCloud();
+      a7ResyncIfNeeded();
     } else if (currentUser) showToast('رجع الاتصال بالإنترنت', 'success');
   }
   const pill = document.getElementById('profileSyncPill');
@@ -7812,26 +7855,41 @@ function applyTeamUI() {
 
 /* ---------- تحديد مساحة العمل بعد تسجيل الدخول ---------- */
 function _wsPrefKey(uid) { return 'a7sbly_ws_v1_' + uid; }
+function a7SaveWs(me) {
+  try { localStorage.setItem('a7sbly_ws_cache_v1_' + me, JSON.stringify({ memberships: teamMemberships })); } catch (e) {}
+}
+function a7RestoreWs(me) {
+  try {
+    const c = JSON.parse(localStorage.getItem('a7sbly_ws_cache_v1_' + me) || 'null');
+    if (c && Array.isArray(c.memberships)) teamMemberships = c.memberships;
+  } catch (e) {}
+  const pref = localStorage.getItem(_wsPrefKey(me));
+  if (pref && pref !== 'self') {
+    const m = teamMemberships.find(x => x.ownerUid === pref);
+    if (m) { workspaceUid = m.ownerUid; teamPerms = m.perms; teamOwnerName = m.ownerName; }
+  }
+}
 async function resolveWorkspace(user) {
   workspaceUid = null; teamPerms = null; teamOwnerName = ''; teamMemberships = []; teamPendingInvites = [];
   if (!isRealCloudUser()) return;
   const me = user.uid;
+  if (navigator.onLine === false) { a7RestoreWs(me); return; }
   try {
-    const ptrs = await db.collection('users').doc(me).collection('memberships').get();
+    const ptrs = await a7WithTimeout(db.collection('users').doc(me).collection('memberships').get(), 8000);
     for (const p of ptrs.docs) {
       const ownerUid = p.id;
       try {
-        const m = await db.collection('users').doc(ownerUid).collection('members').doc(me).get();
+        const m = await a7WithTimeout(db.collection('users').doc(ownerUid).collection('members').doc(me).get(), 8000);
         if (m.exists && m.data().active !== false) {
           teamMemberships.push({ ownerUid, ownerName: (p.data().ownerName || p.data().ownerEmail || 'فريق'), perms: m.data().perms || {}, preset: m.data().preset || 'custom' });
         } else if (!m.exists) { p.ref.delete().catch(() => {}); }
-      } catch (e) { /* مفيش صلاحية قراءة = العضوية اتلغت */ }
+      } catch (e) { if (a7IsNetErr(e)) throw e; /* مفيش صلاحية قراءة = العضوية اتلغت */ }
     }
-  } catch (e) { console.warn('memberships:', e.code || e.message); }
+  } catch (e) { console.warn('memberships:', e.code || e.message); if (a7IsNetErr(e)) { a7RestoreWs(me); return; } }
   try {
     const email = (user.email || '').toLowerCase();
     if (email && user.emailVerified !== false) {
-      const q = await db.collection('team_invites').where('email', '==', email).where('status', '==', 'pending').get();
+      const q = await a7WithTimeout(db.collection('team_invites').where('email', '==', email).where('status', '==', 'pending').get(), 6000);
       teamPendingInvites = q.docs.map(d => ({ id: d.id, ...d.data() }));
     }
   } catch (e) { console.warn('invites:', e.code || e.message); }
@@ -7841,6 +7899,7 @@ async function resolveWorkspace(user) {
     if (m) { workspaceUid = m.ownerUid; teamPerms = m.perms; teamOwnerName = m.ownerName; }
     else localStorage.removeItem(_wsPrefKey(me));
   }
+  a7SaveWs(me);
 }
 function switchWorkspace(key) {
   if (!currentUser) return;
@@ -9142,4 +9201,49 @@ async function loginWithGoogleRedirect() {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
+})();
+
+
+/* =========================================================
+   v20.12 — إعادة المزامنة التلقائية + زر الرجوع في الموبايل
+   ========================================================= */
+let _a7ResyncBusy = false;
+function a7ResyncIfNeeded() {
+  if (navigator.onLine === false || _a7ResyncBusy) return;
+  if (typeof isRealCloudUser !== 'function' || !isRealCloudUser()) return;
+  if (!(window._a7NeedsLoad === true || _pendingOfflineSync)) return;
+  _a7ResyncBusy = true;
+  const job = window._a7NeedsLoad === true ? loadCloudData(wsUid()) : syncToCloud();
+  Promise.resolve(job).catch(() => {}).finally(() => { _a7ResyncBusy = false; });
+}
+window.addEventListener('online', () => setTimeout(a7ResyncIfNeeded, 1500));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) a7ResyncIfNeeded(); });
+setInterval(a7ResyncIfNeeded, 20000);
+
+(function a7BackToHome() {
+  const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+  const orig = window.navigateSegmented;
+  if (typeof orig !== 'function') return;
+  let fromPop = false;
+  const stateView = () => (history.state && history.state.a7view) || null;
+  window.navigateSegmented = function (target) {
+    const r = orig.apply(this, arguments);
+    if (!fromPop && isMobile() && !window.isPortalModeActive) {
+      try {
+        if (target === 'home') { if (stateView()) history.back(); }
+        else if (stateView()) history.replaceState({ a7view: target }, '');
+        else history.pushState({ a7view: target }, '');
+      } catch (e) {}
+    }
+    return r;
+  };
+  window.addEventListener('popstate', () => {
+    if (window.isPortalModeActive || !isMobile()) return;
+    if (typeof currentActiveView !== 'string' || currentActiveView === 'home') return;
+    let modalOpen = false;
+    try { modalOpen = typeof _anyModalOpen === 'function' && _anyModalOpen(); } catch (e) {}
+    if (modalOpen) { try { history.pushState({ a7view: currentActiveView }, ''); } catch (e) {} return; }
+    fromPop = true;
+    try { window.navigateSegmented('home'); } finally { fromPop = false; }
+  });
 })();
