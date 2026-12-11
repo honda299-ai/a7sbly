@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.a7sbly.twa",
+        "sha256_cert_fingerprints": ["D0:B4:F9:A4:56:51:87:32:DC:09:32:D4:42:F8:C1:A2:12:DD:47:89:E4:25:1D:F0:2F:B3:BA:6D:7A:2D:1A:9D"]
+      }
+    }]
