@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;background:#0f1117;color:#e5e7eb;font:16px/1.9 Cairo,system-ui,sans-serif}
+a{color:#fb923c;text-decoration:none}a:hover{text-decoration:underline}
+header,footer,main{max-width:960px;margin:auto;padding:16px 20px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1f2430}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:#fff}.brand img{width:40px;height:40px;border-radius:10px}
+nav a{margin-inline-start:16px;font-weight:700;font-size:15px}
+h1{font-size:32px;line-height:1.5;color:#fff;margin:24px 0 8px}h2{color:#fb923c;margin-top:32px}
+.hero{text-align:center;padding:32px 0}.hero p{color:#9ca3af;max-width:640px;margin:auto}
+.btn{display:inline-block;background:#f97316;color:#fff!important;padding:12px 28px;border-radius:12px;font-weight:800;margin:18px 6px 0}
+.btn.alt{background:#1f2430}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:#171a22;border:1px solid #232838;border-radius:16px;padding:18px}.card h3{margin:0 0 6px;color:#fff;font-size:18px}.card p{margin:0;color:#9ca3af;font-size:15px}
+footer{border-top:1px solid #1f2430;margin-top:40px;color:#9ca3af;font-size:14px;text-align:center}footer a{margin:0 8px}
+article p,main li{color:#cbd5e1}.meta{color:#6b7280;font-size:14px}

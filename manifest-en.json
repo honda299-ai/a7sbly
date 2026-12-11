@@ -4,7 +4,7 @@
   "description": "Smart professional finance management — expenses, debts, clients, budgets and cloud sync",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./index-en.html",
   "scope": "./",
   "id": "a7sbly-financial-app-en",
   "display": "standalone",

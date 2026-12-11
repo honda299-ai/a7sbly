@@ -4,7 +4,7 @@
   "description": "إدارة مالية ذكية واحترافية - مصاريف، ديون، عملاء، ميزانية ومزامنة سحابية",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./index-ar.html",
   "scope": "./",
   "id": "a7sbly-financial-app-ar",
   "display": "standalone",
