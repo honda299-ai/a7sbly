@@ -1,0 +1,17 @@
+{
+  "name": "a7sbly-desktop",
+  "version": "1.0.0",
+  "description": "احسبلي - نسخة سطح المكتب",
+  "main": "main.js",
+  "author": "a7sbly",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.a7sbly.desktop",
+    "productName": "a7sbly",
+    "icon": "build/icon.png",
+    "files": ["main.js", "offline.html"],
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "a7sbly-${version}.exe" }
+  }
+}
